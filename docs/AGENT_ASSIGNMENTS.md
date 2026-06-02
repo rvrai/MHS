@@ -15,43 +15,43 @@
 
 ## 🛠️ Senior Developers (5)
 
-| Agent ID | Name | Assigned Issues (Batch #3) | Expertise |
+| Agent ID | Name | Assigned Issues (Batch #4) | Expertise |
 |----------|------|-----------------------------|-----------|
-| `SD-01` | **Kavya** | Issue #14 — Recent Activity Dummy Data | Backend, MongoDB, Node.js, Dashboard APIs |
-| `SD-02` | **Rohan** | Issue #16 — Direct Login Admin & Issue #17 — Direct Login Staff/Customer | Frontend Routing, React Router, Auth, JWT |
-| `SD-03` | **Deepika** | Issue #18 — Password Eye Button (Show/Hide) | Fullstack, React Forms, API, Security, UI |
-| `SD-04` | **Vikram** | Issue #15 — Revenue Trend Dummy Data | Backend, Database Queries, Charts/Aggregation |
-| `SD-05` | **Ananya** | Issue #13 — Label-Value Spacing & Issue #19 — File Upload (Logo, Favicon) | Fullstack, DevOps, CSS/UI, File Upload |
+| `SD-01` | **Kavya** | Standby / Code Review Support | Backend, MongoDB, Node.js, Dashboard APIs |
+| `SD-02` | **Rohan** | Issue #20 — Direct Login Admin Blank Page & Issue #21 — Direct Login Staff/Customer Blank Page | Frontend Routing, React Router, Auth, JWT, Panel Integration |
+| `SD-03` | **Deepika** | Issue #22 — Password Eye Toggle Not Working | Fullstack, React Forms, UI Components, Security |
+| `SD-04` | **Vikram** | Standby / Code Review Support | Backend, Database Queries, Charts/Aggregation |
+| `SD-05` | **Ananya** | Issue #23 — Label : Icon Spacing & Issue #24 — File Upload Validation Fix | Fullstack, DevOps, CSS/UI, File Upload/Multipart |
 
-### Batch #1 & #2 (Completed ✅)
+### Previous Batches (Completed ✅)
 
-| Agent ID | Name | Completed Issues |
-|----------|------|------------------|
-| `SD-01` | **Kavya** | #1 Audit Log Duplicate Key, #7 Recent Activity |
-| `SD-02` | **Rohan** | #2 Impersonation Redirect, #9 & #10 Direct Login |
-| `SD-03` | **Deepika** | #3 Missing Feature Toggles, #11 Password Encrypted |
-| `SD-04` | **Vikram** | #4 Template Duplicates, #8 Revenue Trend |
-| `SD-05` | **Ananya** | #5 Favicon 404, #6 Revenue Placeholder, #12 File Upload |
+| Agent ID | Name | Completed Issues (All Batches) |
+|----------|------|-------------------------------|
+| `SD-01` | **Kavya** | #1 Audit Log, #7 Recent Activity, #14 Recent Activity |
+| `SD-02` | **Rohan** | #2 Impersonation Redirect, #9 & #10 Direct Login, #16 & #17 Direct Login |
+| `SD-03` | **Deepika** | #3 Feature Toggles, #11 Password Encrypted, #18 Password Eye |
+| `SD-04` | **Vikram** | #4 Template Duplicates, #8 Revenue Trend, #15 Revenue Trend |
+| `SD-05` | **Ananya** | #5 Favicon 404, #6 Revenue Placeholder, #12 File Upload, #13 Label Spacing, #19 File Upload |
 
 ---
 
 ## 🧪 QA Engineers (4)
 
-| Agent ID | Name | Assigned To Verify (Batch #3) | Specialty |
+| Agent ID | Name | Assigned To Verify (Batch #4) | Specialty |
 |----------|------|-------------------------------|-----------|
-| `QA-01` | **Priya** | Issue #14 (Kavya) & Issue #19 (Ananya) | Backend/API Testing, File Upload Validation |
-| `QA-02` | **Arun** | Issue #16 & #17 (Rohan) | Frontend Testing, Auth Flows, Browser Automation |
-| `QA-03` | **Meera** | Issue #13 (Ananya) & Issue #18 (Deepika) | UI/Integration Testing, Form Validation |
-| `QA-04` | **Sanjay** | Issue #15 (Vikram) | Regression Testing, Data/Chart Validation |
+| `QA-01` | **Priya** | Issue #24 (Ananya) | Backend/API Testing, File Upload Validation |
+| `QA-02` | **Arun** | Issue #20 & #21 (Rohan) | Frontend Testing, Auth Flows, Cross-Panel Browser Automation |
+| `QA-03` | **Meera** | Issue #22 (Deepika) & Issue #23 (Ananya) | UI/Integration Testing, Component Validation |
+| `QA-04` | **Sanjay** | Standby / Regression Testing | Regression Testing, Data/Chart Validation |
 
-### Batch #1 & #2 (Completed ✅)
+### Previous Batches (Completed ✅)
 
-| Agent ID | Name | Verified Issues |
-|----------|------|-----------------|
-| `QA-01` | **Priya** | #1 Audit Log, #7 Recent Activity, #12 File Upload |
-| `QA-02` | **Arun** | #2 Impersonation Redirect, #9 & #10 Direct Login |
-| `QA-03` | **Meera** | #3 Feature Toggles, #11 Password Encrypted |
-| `QA-04` | **Sanjay** | #4 Templates, #5 Favicon, #6 Revenue Placeholder, #8 Revenue Trend |
+| Agent ID | Name | Verified Issues (All Batches) |
+|----------|------|------------------------------|
+| `QA-01` | **Priya** | #1, #7, #12, #14, #19 |
+| `QA-02` | **Arun** | #2, #9, #10, #16, #17 |
+| `QA-03` | **Meera** | #3, #11, #13, #18 |
+| `QA-04` | **Sanjay** | #4, #5, #6, #8, #15 |
 
 ---
 
@@ -78,34 +78,39 @@
 
 ---
 
-## 📋 Issue Tracking Board — Batch #3 (Active)
+## 📋 Issue Tracking Board — Batch #4 (Active)
 
 | Issue | Severity | Assigned Dev | Assigned QA | Status |
 |-------|----------|--------------|-------------|--------|
-| #13 — Label-Value Spacing | 🟢 LOW | Ananya (SD-05) | Meera (QA-03) | 🔧 In Progress |
-| #14 — Recent Activity Dummy Data | 🟡 MEDIUM | Kavya (SD-01) | Priya (QA-01) | 🔧 In Progress |
-| #15 — Revenue Trend Dummy Data | 🟡 MEDIUM | Vikram (SD-04) | Sanjay (QA-04) | 🔧 In Progress |
-| #16 — Direct Login Admin (List+Details) | 🔴 HIGH | Rohan (SD-02) | Arun (QA-02) | 🔧 In Progress |
-| #17 — Direct Login Staff & Customer | 🔴 HIGH | Rohan (SD-02) | Arun (QA-02) | 🔧 In Progress |
-| #18 — Password Eye Button (Show/Hide) | 🟡 MEDIUM | Deepika (SD-03) | Meera (QA-03) | 🔧 In Progress |
-| #19 — File Upload Logo/Favicon | 🔴 HIGH | Ananya (SD-05) | Priya (QA-01) | 🔧 In Progress |
+| #20 — Direct Login Admin → Blank Page | 🔴 HIGH | Rohan (SD-02) | Arun (QA-02) | 🔧 In Progress |
+| #21 — Direct Login Staff/Customer → Blank Page | 🔴 HIGH | Rohan (SD-02) | Arun (QA-02) | 🔧 In Progress |
+| #22 — Password Eye Toggle Not Working | 🟡 MEDIUM | Deepika (SD-03) | Meera (QA-03) | 🔧 In Progress |
+| #23 — Space Between Label : Icon | 🟢 LOW | Ananya (SD-05) | Meera (QA-03) | 🔧 In Progress |
+| #24 — File Upload Validation Fix | 🔴 HIGH | Ananya (SD-05) | Priya (QA-01) | 🔧 In Progress |
 
-### 📋 Issue Tracking Board — Batch #1 & #2 (Completed ✅)
+### 📋 All Previous Batches — Completed ✅
 
 | # | Issue | Severity | Dev | QA | Status |
 |---|-------|----------|-----|-----|--------|
 | 1 | Audit Log Duplicate Key | 🔴 HIGH | Kavya | Priya | ✅ RecentFix.md |
-| 2 | Impersonation Redirect | 🔴 HIGH | Rohan | Arun | ✅ RecentFix.md |
-| 3 | Feature/Module Missing | 🟡 MEDIUM | Deepika | Meera | ✅ RecentFix.md |
-| 4 | Template Duplicates | 🟢 LOW | Vikram | Sanjay | ✅ RecentFix.md |
+| 2 | Impersonation Redirect Blank Page | 🔴 HIGH | Rohan | Arun | ✅ RecentFix.md |
+| 3 | Feature/Module Assignment Missing | 🟡 MEDIUM | Deepika | Meera | ✅ RecentFix.md |
+| 4 | Template List Duplicates | 🟢 LOW | Vikram | Sanjay | ✅ RecentFix.md |
 | 5 | Favicon 404 | ⚪ TRIVIAL | Ananya | Sanjay | ✅ RecentFix.md |
 | 6 | Revenue Chart Placeholder | ⚪ LOW | Ananya | Sanjay | ✅ RecentFix.md |
-| 7 | Recent Activity Dummy | 🟡 MEDIUM | Kavya | Priya | ✅ RecentFix.md |
-| 8 | Revenue Trend Dummy | 🟡 MEDIUM | Vikram | Sanjay | ✅ RecentFix.md |
-| 9 | Direct Login Admin | 🔴 HIGH | Rohan | Arun | ✅ RecentFix.md |
-| 10 | Direct Login Staff/Customer | 🔴 HIGH | Rohan | Arun | ✅ RecentFix.md |
-| 11 | Password Encrypted | 🟡 MEDIUM | Deepika | Meera | ✅ RecentFix.md |
+| 7 | Recent Activity Dummy Data | 🟡 MEDIUM | Kavya | Priya | ✅ RecentFix.md |
+| 8 | Revenue Trend Dummy Data | 🟡 MEDIUM | Vikram | Sanjay | ✅ RecentFix.md |
+| 9 | Direct Login Admin Broken | 🔴 HIGH | Rohan | Arun | ✅ RecentFix.md |
+| 10 | Direct Login Staff/Customer Broken | 🔴 HIGH | Rohan | Arun | ✅ RecentFix.md |
+| 11 | Password Encrypted Display | 🟡 MEDIUM | Deepika | Meera | ✅ RecentFix.md |
 | 12 | File Upload Broken | 🔴 HIGH | Ananya | Priya | ✅ RecentFix.md |
+| 13 | Label-Value Spacing | 🟢 LOW | Ananya | Meera | ✅ RecentFix.md |
+| 14 | Recent Activity Dummy | 🟡 MEDIUM | Kavya | Priya | ✅ RecentFix.md |
+| 15 | Revenue Trend Dummy | 🟡 MEDIUM | Vikram | Sanjay | ✅ RecentFix.md |
+| 16 | Direct Login Admin | 🔴 HIGH | Rohan | Arun | ✅ RecentFix.md |
+| 17 | Direct Login Staff/Customer | 🔴 HIGH | Rohan | Arun | ✅ RecentFix.md |
+| 18 | Password Eye Button | 🟡 MEDIUM | Deepika | Meera | ✅ RecentFix.md |
+| 19 | File Upload Logo/Favicon | 🔴 HIGH | Ananya | Priya | ✅ RecentFix.md |
 
 ---
 
