@@ -37,8 +37,8 @@ export type CreateOrganizationInput = z.infer<typeof createOrganizationSchema>;
 export const updateOrganizationSchema = z.object({
   name: z.string().min(2).max(200).optional(),
   settings: z.object({
-    logo: z.string().url().nullable().optional(),
-    favicon: z.string().url().nullable().optional(),
+    logo: z.string().nullable().optional(),
+    favicon: z.string().nullable().optional(),
     primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Must be a valid hex color').optional(),
     secondaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
     timezone: z.string().optional(),
