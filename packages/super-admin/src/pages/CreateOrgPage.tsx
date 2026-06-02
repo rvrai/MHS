@@ -21,6 +21,7 @@ export default function CreateOrgPage() {
   const faviconInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string|null>(null);
+  const [uploadError, setUploadError] = useState<string|null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [logoFile, setLogoFile] = useState<File|null>(null);
   const [faviconFile, setFaviconFile] = useState<File|null>(null);
@@ -52,6 +53,7 @@ export default function CreateOrgPage() {
 
   const handleFileChange = (type: 'logo'|'favicon', file: File|null) => {
     if (!file) return;
+    setUploadError(null);
     if (type === 'logo') {
       setLogoFile(file);
       setLogoPreview(URL.createObjectURL(file));
@@ -66,24 +68,47 @@ export default function CreateOrgPage() {
     formData.append('file', file);
     formData.append('orgCode', orgCode);
     formData.append('type', type);
-    try {
-      const res = await apiClient.post('/upload/organization-image', formData);
-      return res.data.data?.url || '';
-    } catch {
-      return '';
-    }
+
+    const token = localStorage.getItem('sa_token');
+    const headers: Record<string,string> = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    const res = await fetch('/api/upload/organization-image', {
+      method: 'POST',
+      body: formData,
+      headers,
+    });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.error?.message || 'Upload failed');
+    return json.data.url;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true); setError(null);
+    setLoading(true); setError(null); setUploadError(null);
     const finalCode = form.code.toUpperCase() || generateCode(form.name);
 
     try {
       // Upload images first if selected
       let logoUrl = ''; let faviconUrl = '';
-      if (logoFile) logoUrl = await uploadFile(logoFile, finalCode, 'logo');
-      if (faviconFile) faviconUrl = await uploadFile(faviconFile, finalCode, 'favicon');
+      if (logoFile) {
+        try {
+          logoUrl = await uploadFile(logoFile, finalCode, 'logo');
+        } catch (err: any) {
+          setUploadError(`Logo upload failed: ${err.message}`);
+          setLoading(false);
+          return;
+        }
+      }
+      if (faviconFile) {
+        try {
+          faviconUrl = await uploadFile(faviconFile, finalCode, 'favicon');
+        } catch (err: any) {
+          setUploadError(`Favicon upload failed: ${err.message}`);
+          setLoading(false);
+          return;
+        }
+      }
 
       await apiClient.post('/organizations', {
         name: form.name, code: finalCode,
@@ -123,6 +148,7 @@ export default function CreateOrgPage() {
         </div>
 
         {error && <div className="bg-error/10 border border-error/20 text-error text-sm rounded-md px-4 py-3 mb-4">{error}</div>}
+        {uploadError && <div className="bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 text-sm rounded-md px-4 py-3 mb-4">{uploadError}</div>}
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Basic Info */}
@@ -175,7 +201,7 @@ export default function CreateOrgPage() {
             <h2 className="text-lg font-semibold text-text-primary mb-4">Branding</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-text-secondary mb-1.5">Logo (Upload)</label>
+                <label className="block text-sm text-text-secondary mb-1.5">Logo (Upload or URL)</label>
                 <div className="flex gap-2">
                   <button type="button" onClick={() => logoInputRef.current?.click()}
                     className="flex items-center gap-2 px-4 py-2 border border-glass-border rounded-lg text-gray-300 hover:text-white text-sm">
@@ -185,9 +211,10 @@ export default function CreateOrgPage() {
                     onChange={e => handleFileChange('logo', e.target.files?.[0] || null)} />
                   {logoPreview && <img src={logoPreview} alt="Logo preview" className="h-10 w-auto rounded" />}
                 </div>
+                <p className="text-xs text-text-tertiary mt-1">Upload local file or leave blank to use URL</p>
               </div>
               <div>
-                <label className="block text-sm text-text-secondary mb-1.5">Favicon (Upload)</label>
+                <label className="block text-sm text-text-secondary mb-1.5">Favicon (Upload or URL)</label>
                 <div className="flex gap-2">
                   <button type="button" onClick={() => faviconInputRef.current?.click()}
                     className="flex items-center gap-2 px-4 py-2 border border-glass-border rounded-lg text-gray-300 hover:text-white text-sm">
@@ -197,6 +224,7 @@ export default function CreateOrgPage() {
                     onChange={e => handleFileChange('favicon', e.target.files?.[0] || null)} />
                   {faviconPreview && <img src={faviconPreview} alt="Favicon preview" className="h-6 w-6 rounded" />}
                 </div>
+                <p className="text-xs text-text-tertiary mt-1">Upload local file or leave blank to use URL</p>
               </div>
               <div>
                 <label className="block text-sm text-text-secondary mb-1.5">Primary Color</label>

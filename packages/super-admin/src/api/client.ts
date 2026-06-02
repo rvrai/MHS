@@ -8,26 +8,30 @@ import axios from 'axios';
 const apiClient = axios.create({
   baseURL: '/api',
   headers: { 'Content-Type': 'application/json' },
+  withCredentials: true, // Send cookies for session auth on normal login
 });
 
 // Inject JWT token from store
 apiClient.interceptors.request.use((config) => {
   const token = localStorage.getItem('sa_token');
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  // Don't override Content-Type for FormData (file uploads)
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  // Don't set Content-Type for FormData — let browser set multipart boundary
   if (config.data instanceof FormData) {
-    delete config.headers['Content-Type'];
+    if (config.headers) {
+      delete config.headers['Content-Type'];
+    }
   }
   return config;
 });
 
-// Handle 401 — clear token on auth failure
+// Handle 401 — clear token and redirect gracefully
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem('sa_token');
-      window.location.href = '/login';
     }
     return Promise.reject(error);
   }

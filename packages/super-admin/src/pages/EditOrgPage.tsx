@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import apiClient from '../api/client';
 import { useAuthStore } from '../store/auth';
-import { ArrowLeft, Save, Building2, User, Key, Eye, EyeOff, Upload, Image } from 'lucide-react';
+import { ArrowLeft, Save, Building2, User, Eye, EyeOff, Upload, Image } from 'lucide-react';
 import ThemeInput from '../components/ui/ThemeInput';
 import ThemeSelect from '../components/ui/ThemeSelect';
 
@@ -53,7 +53,6 @@ export default function EditOrgPage() {
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
-  // Form state
   const [name, setName] = useState('');
   const [ownerFirstName, setOwnerFirstName] = useState('');
   const [ownerLastName, setOwnerLastName] = useState('');
@@ -63,8 +62,8 @@ export default function EditOrgPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [logo, setLogo] = useState('');
   const [logoPreview, setLogoPreview] = useState('');
-  const [faviconPreview, setFaviconPreview] = useState('');
   const [favicon, setFavicon] = useState('');
+  const [faviconPreview, setFaviconPreview] = useState('');
   const [primaryColor, setPrimaryColor] = useState('#3B82F6');
   const [secondaryColor, setSecondaryColor] = useState('#8B5CF6');
   const [timezone, setTimezone] = useState('Asia/Kolkata');
@@ -110,24 +109,34 @@ export default function EditOrgPage() {
     }
   };
 
-  const handleFileUpload = async (file: File, type: 'logo' | 'favicon') => {
-    setUploadError(null);
+  const uploadLocalFile = async (file: File, type: 'logo' | 'favicon'): Promise<string> => {
     const fd = new FormData();
     fd.append('file', file);
     fd.append('orgCode', org?.code || 'ORG');
     fd.append('type', type);
+
+    const saToken = localStorage.getItem('sa_token');
+    const headers: Record<string,string> = {};
+    if (saToken) headers['Authorization'] = `Bearer ${saToken}`;
+
+    const res = await fetch('/api/upload/organization-image', {
+      method: 'POST',
+      body: fd,
+      headers,
+    });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.error?.message || 'Upload failed');
+    return json.data.url;
+  };
+
+  const handleFileUpload = async (file: File, type: 'logo' | 'favicon') => {
+    setUploadError(null);
     try {
-      const res = await apiClient.post('/upload/organization-image', fd);
-      if (res.data?.data?.url) {
-        const url = res.data.data.url;
-        if (type === 'logo') { setLogo(url); setLogoPreview(url); }
-        else { setFavicon(url); setFaviconPreview(url); }
-      } else {
-        setUploadError(`Failed to upload ${type}. Server did not return a URL.`);
-      }
+      const url = await uploadLocalFile(file, type);
+      if (type === 'logo') { setLogo(url); setLogoPreview(url); }
+      else { setFavicon(url); setFaviconPreview(url); }
     } catch (err: any) {
-      const msg = err.response?.data?.error?.message || `Failed to upload ${type}. Check that the upload endpoint is running.`;
-      setUploadError(msg);
+      setUploadError(err.message || `Failed to upload ${type}`);
     }
   };
 
@@ -195,7 +204,6 @@ export default function EditOrgPage() {
 
   return (
     <div className="min-h-screen bg-bg-void">
-      {/* Header */}
       <header className="h-14 bg-bg-deep/80 backdrop-blur-md border-b border-glass-border flex items-center px-6 gap-4">
         <h1 className="text-lg font-bold text-text-primary">MHS Super Admin</h1>
         <span className="text-xs text-text-tertiary">|</span>
@@ -206,7 +214,6 @@ export default function EditOrgPage() {
       </header>
 
       <main className="p-6 max-w-4xl mx-auto">
-        {/* Back */}
         <button
           onClick={() => navigate('/dashboard')}
           className="flex items-center gap-2 text-text-tertiary hover:text-text-primary transition-colors mb-6"
@@ -215,7 +222,6 @@ export default function EditOrgPage() {
           <span className="text-sm">Back to Dashboard</span>
         </button>
 
-        {/* Title */}
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-text-primary flex items-center gap-3">
             <Building2 className="w-6 h-6 text-primary" />
@@ -226,7 +232,6 @@ export default function EditOrgPage() {
           </p>
         </div>
 
-        {/* Error / Success alerts */}
         {error && (
           <div className="bg-error/10 border border-error/20 text-error text-sm rounded-md px-4 py-3 mb-4">
             {error}
@@ -243,9 +248,7 @@ export default function EditOrgPage() {
           </div>
         )}
 
-        {/* Form */}
         <form onSubmit={handleSave} className="space-y-6">
-          {/* Basic Info */}
           <div className="bg-glass-medium border border-glass-border rounded-xl p-6">
             <h2 className="text-lg font-semibold text-text-primary mb-4">Basic Information</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -260,7 +263,6 @@ export default function EditOrgPage() {
             </div>
           </div>
 
-          {/* Owner / Login Details */}
           <div className="bg-glass-medium border border-glass-border rounded-xl p-6">
             <h2 className="text-lg font-semibold text-text-primary mb-4 flex items-center gap-2">
               <User className="w-5 h-5 text-blue-400" /> Owner / Login Details
@@ -288,17 +290,13 @@ export default function EditOrgPage() {
                 <p className="text-xs text-text-tertiary mt-1">Only fill if you want to reset the owner's password</p>
               </div>
             </div>
-            <p className="text-xs text-text-tertiary mt-3">
-              This is the hospital owner's login account. Changes here update the owner's credentials.
-            </p>
           </div>
 
-          {/* Branding */}
           <div className="bg-glass-medium border border-glass-border rounded-xl p-6">
             <h2 className="text-lg font-semibold text-text-primary mb-4">Branding</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-text-secondary mb-1.5">Logo</label>
+                <label className="block text-sm text-text-secondary mb-1.5">Logo (Upload or URL)</label>
                 <div className="flex gap-2 mb-2">
                   <button type="button" onClick={() => logoFileRef.current?.click()}
                     className="flex items-center gap-2 px-4 py-2 border border-glass-border rounded-lg text-gray-300 hover:text-white text-sm">
@@ -313,12 +311,14 @@ export default function EditOrgPage() {
                     }} />
                   {(logoPreview || logo) && <img src={logoPreview || logo || ''} alt="Logo preview" className="h-10 w-auto rounded" />}
                 </div>
-                <ThemeInput type="url" value={logo}
-                  onChange={e => { setLogo(e.target.value); setLogoPreview(e.target.value); }} placeholder="https://example.com/logo.png" />
-                <p className="text-xs text-text-tertiary mt-1">Upload a file or paste a URL</p>
+                <div className="flex gap-2 items-center">
+                  <ThemeInput type="url" value={logo}
+                    onChange={e => { setLogo(e.target.value); setLogoPreview(e.target.value); }} placeholder="https://example.com/logo.png" />
+                  <span className="text-xs text-text-tertiary shrink-0">or paste URL</span>
+                </div>
               </div>
               <div>
-                <label className="block text-sm text-text-secondary mb-1.5">Favicon</label>
+                <label className="block text-sm text-text-secondary mb-1.5">Favicon (Upload or URL)</label>
                 <div className="flex gap-2 mb-2">
                   <button type="button" onClick={() => faviconFileRef.current?.click()}
                     className="flex items-center gap-2 px-4 py-2 border border-glass-border rounded-lg text-gray-300 hover:text-white text-sm">
@@ -333,89 +333,69 @@ export default function EditOrgPage() {
                     }} />
                   {(faviconPreview || favicon) && <img src={faviconPreview || favicon || ''} alt="Favicon preview" className="h-6 w-6 rounded" />}
                 </div>
-                <ThemeInput type="url" value={favicon}
-                  onChange={e => { setFavicon(e.target.value); setFaviconPreview(e.target.value); }} placeholder="https://example.com/favicon.ico" />
-                <p className="text-xs text-text-tertiary mt-1">Upload a file or paste a URL</p>
+                <div className="flex gap-2 items-center">
+                  <ThemeInput type="url" value={favicon}
+                    onChange={e => { setFavicon(e.target.value); setFaviconPreview(e.target.value); }} placeholder="https://example.com/favicon.ico" />
+                  <span className="text-xs text-text-tertiary shrink-0">or paste URL</span>
+                </div>
               </div>
               <div>
                 <label className="block text-sm text-text-secondary mb-1.5">Primary Color</label>
                 <div className="flex gap-2">
-                  <input
-                    type="color"
-                    value={primaryColor}
-                    onChange={e => setPrimaryColor(e.target.value)}
-                    className="w-10 h-10 rounded-lg border border-glass-border cursor-pointer bg-transparent"
-                  />
-                  <input type="text" value={primaryColor}
-                    onChange={e => setPrimaryColor(e.target.value)} placeholder="#3B82F6"
+                  <input type="color" value={primaryColor} onChange={e => setPrimaryColor(e.target.value)}
+                    className="w-10 h-10 rounded-lg border border-glass-border cursor-pointer bg-transparent" />
+                  <input type="text" value={primaryColor} onChange={e => setPrimaryColor(e.target.value)} placeholder="#3B82F6"
                     className="flex-1 px-3 py-2 bg-[#1a1a2e] border border-glass-border rounded-lg text-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
                 </div>
               </div>
               <div>
                 <label className="block text-sm text-text-secondary mb-1.5">Secondary Color</label>
                 <div className="flex gap-2">
-                  <input
-                    type="color"
-                    value={secondaryColor}
-                    onChange={e => setSecondaryColor(e.target.value)}
-                    className="w-10 h-10 rounded-lg border border-glass-border cursor-pointer bg-transparent"
-                  />
-                  <input type="text" value={secondaryColor}
-                    onChange={e => setSecondaryColor(e.target.value)} placeholder="#8B5CF6"
+                  <input type="color" value={secondaryColor} onChange={e => setSecondaryColor(e.target.value)}
+                    className="w-10 h-10 rounded-lg border border-glass-border cursor-pointer bg-transparent" />
+                  <input type="text" value={secondaryColor} onChange={e => setSecondaryColor(e.target.value)} placeholder="#8B5CF6"
                     className="flex-1 px-3 py-2 bg-[#1a1a2e] border border-glass-border rounded-lg text-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Localization */}
           <div className="bg-glass-medium border border-glass-border rounded-xl p-6">
             <h2 className="text-lg font-semibold text-text-primary mb-4">Localization</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm text-text-secondary mb-1.5">Timezone</label>
-                <ThemeSelect value={timezone}
-                  onChange={e => setTimezone(e.target.value)}>
+                <ThemeSelect value={timezone} onChange={e => setTimezone(e.target.value)}>
                   {TIMEZONES.map(tz => <option key={tz} value={tz}>{tz}</option>)}
                 </ThemeSelect>
               </div>
               <div>
                 <label className="block text-sm text-text-secondary mb-1.5">Date Format</label>
-                <ThemeSelect value={dateFormat}
-                  onChange={e => setDateFormat(e.target.value)}>
+                <ThemeSelect value={dateFormat} onChange={e => setDateFormat(e.target.value)}>
                   {DATE_FORMATS.map(df => <option key={df} value={df}>{df}</option>)}
                 </ThemeSelect>
               </div>
               <div>
                 <label className="block text-sm text-text-secondary mb-1.5">Currency</label>
-                <ThemeInput value={currency}
-                  onChange={e => setCurrency(e.target.value.toUpperCase())}
+                <ThemeInput value={currency} onChange={e => setCurrency(e.target.value.toUpperCase())}
                   maxLength={3} placeholder="INR" />
               </div>
               <div>
                 <label className="block text-sm text-text-secondary mb-1.5">Language</label>
-                <ThemeSelect value={language}
-                  onChange={e => setLanguage(e.target.value)}>
+                <ThemeSelect value={language} onChange={e => setLanguage(e.target.value)}>
                   {LANGUAGES.map(lang => <option key={lang} value={lang}>{lang.toUpperCase()}</option>)}
                 </ThemeSelect>
               </div>
             </div>
           </div>
 
-          {/* Save */}
           <div className="flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={() => navigate('/dashboard')}
-              className="px-4 py-2 rounded-md bg-glass-light border border-glass-border text-text-secondary text-sm hover:text-text-primary transition-colors"
-            >
+            <button type="button" onClick={() => navigate('/dashboard')}
+              className="px-4 py-2 rounded-md bg-glass-light border border-glass-border text-text-secondary text-sm hover:text-text-primary transition-colors">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="flex items-center gap-2 px-6 py-2 rounded-md bg-gradient-to-br from-primary to-primary-hover text-white text-sm font-medium hover:shadow-glow-primary transition-all disabled:opacity-50"
-            >
+            <button type="submit" disabled={saving}
+              className="flex items-center gap-2 px-6 py-2 rounded-md bg-gradient-to-br from-primary to-primary-hover text-white text-sm font-medium hover:shadow-glow-primary transition-all disabled:opacity-50">
               <Save className="w-4 h-4" />
               {saving ? 'Saving...' : 'Save Changes'}
             </button>
