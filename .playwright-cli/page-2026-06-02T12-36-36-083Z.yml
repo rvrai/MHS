@@ -1,0 +1,81 @@
+- generic [ref=e34]:
+  - complementary [ref=e36]:
+    - generic [ref=e37]:
+      - generic [ref=e38]: MHS Super Admin
+      - button [ref=e39] [cursor=pointer]:
+        - img [ref=e40]
+    - navigation [ref=e42]:
+      - button "Dashboard Reports & Analytics" [ref=e43] [cursor=pointer]:
+        - img [ref=e44]
+        - generic [ref=e49]:
+          - generic [ref=e50]: Dashboard
+          - generic [ref=e51]: Reports & Analytics
+      - button "Organisations Manage hospitals" [active] [ref=e52] [cursor=pointer]:
+        - img [ref=e53]
+        - generic [ref=e57]:
+          - generic [ref=e58]: Organisations
+          - generic [ref=e59]: Manage hospitals
+      - button "Health System status & APIs" [ref=e60] [cursor=pointer]:
+        - img [ref=e61]
+        - generic [ref=e63]:
+          - generic [ref=e64]: Health
+          - generic [ref=e65]: System status & APIs
+      - button "Templates Header/Print layouts" [ref=e66] [cursor=pointer]:
+        - img [ref=e67]
+        - generic [ref=e70]:
+          - generic [ref=e71]: Templates
+          - generic [ref=e72]: Header/Print layouts
+      - button "Dynamic Forms Global form builder" [ref=e73] [cursor=pointer]:
+        - img [ref=e74]
+        - generic [ref=e77]:
+          - generic [ref=e78]: Dynamic Forms
+          - generic [ref=e79]: Global form builder
+      - button "Interactions Messages & requests" [ref=e80] [cursor=pointer]:
+        - img [ref=e81]
+        - generic [ref=e83]:
+          - generic [ref=e84]: Interactions
+          - generic [ref=e85]: Messages & requests
+    - button "Logout" [ref=e87] [cursor=pointer]:
+      - img [ref=e88]
+      - generic [ref=e91]: Logout
+  - generic [ref=e92]:
+    - banner [ref=e93]:
+      - generic [ref=e94]: Super Admin Console
+    - main [ref=e95]:
+      - generic [ref=e1283]:
+        - generic [ref=e1284]:
+          - heading "Organisations (2)" [level=2] [ref=e1285]
+          - button "+ Add Organization" [ref=e1286] [cursor=pointer]
+        - generic [ref=e1287]:
+          - generic [ref=e1288]:
+            - img [ref=e1289]
+            - textbox "Search by name or code..." [ref=e1292]
+          - generic [ref=e1293]:
+            - button "All" [ref=e1294] [cursor=pointer]
+            - button "lead" [ref=e1295] [cursor=pointer]
+            - button "Live" [ref=e1296] [cursor=pointer]
+            - button "paused" [ref=e1297] [cursor=pointer]
+            - button "archived" [ref=e1298] [cursor=pointer]
+        - generic [ref=e1299]:
+          - generic [ref=e1301]:
+            - generic [ref=e1302]:
+              - generic [ref=e1303]:
+                - heading "Final QA Hospital" [level=3] [ref=e1304]
+                - generic [ref=e1305]: lead
+              - paragraph [ref=e1306]: FINAL930298 · monthly · ₹4999
+            - generic [ref=e1307]:
+              - button "View" [ref=e1308] [cursor=pointer]
+              - button "Edit" [ref=e1309] [cursor=pointer]
+              - button "⚡Login" [ref=e1310] [cursor=pointer]
+              - button "Archive" [ref=e1311] [cursor=pointer]
+          - generic [ref=e1313]:
+            - generic [ref=e1314]:
+              - generic [ref=e1315]:
+                - heading "Sharma Multispeciality Hospital" [level=3] [ref=e1316]
+                - generic [ref=e1317]: onboarded
+              - paragraph [ref=e1318]: SHARMA · monthly · ₹5000
+            - generic [ref=e1319]:
+              - button "View" [ref=e1320] [cursor=pointer]
+              - button "Edit" [ref=e1321] [cursor=pointer]
+              - button "⚡Login" [ref=e1322] [cursor=pointer]
+              - button "Archive" [ref=e1323] [cursor=pointer]

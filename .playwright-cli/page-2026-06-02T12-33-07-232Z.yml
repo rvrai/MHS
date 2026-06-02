@@ -1,0 +1,12 @@
+- generic [ref=e22]:
+  - generic [ref=e23]:
+    - heading "MHS" [level=1] [ref=e24]
+    - paragraph [ref=e25]: Super Admin Panel
+  - generic [ref=e26]:
+    - generic [ref=e27]:
+      - generic [ref=e28]: User ID
+      - textbox [ref=e29]: admin
+    - generic [ref=e30]:
+      - generic [ref=e31]: Password
+      - textbox [ref=e32]
+    - button "Sign In" [ref=e33] [cursor=pointer]

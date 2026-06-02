@@ -1,0 +1,174 @@
+- generic [ref=e34]:
+  - complementary [ref=e36]:
+    - generic [ref=e37]:
+      - generic [ref=e38]: MHS Super Admin
+      - button [ref=e39] [cursor=pointer]:
+        - img [ref=e40]
+    - navigation [ref=e42]:
+      - button "Dashboard Reports & Analytics" [ref=e43] [cursor=pointer]:
+        - img [ref=e44]
+        - generic [ref=e49]:
+          - generic [ref=e50]: Dashboard
+          - generic [ref=e51]: Reports & Analytics
+      - button "Organisations Manage hospitals" [ref=e52] [cursor=pointer]:
+        - img [ref=e53]
+        - generic [ref=e57]:
+          - generic [ref=e58]: Organisations
+          - generic [ref=e59]: Manage hospitals
+      - button "Health System status & APIs" [ref=e60] [cursor=pointer]:
+        - img [ref=e61]
+        - generic [ref=e63]:
+          - generic [ref=e64]: Health
+          - generic [ref=e65]: System status & APIs
+      - button "Templates Header/Print layouts" [ref=e66] [cursor=pointer]:
+        - img [ref=e67]
+        - generic [ref=e70]:
+          - generic [ref=e71]: Templates
+          - generic [ref=e72]: Header/Print layouts
+      - button "Dynamic Forms Global form builder" [ref=e73] [cursor=pointer]:
+        - img [ref=e74]
+        - generic [ref=e77]:
+          - generic [ref=e78]: Dynamic Forms
+          - generic [ref=e79]: Global form builder
+      - button "Interactions Messages & requests" [ref=e80] [cursor=pointer]:
+        - img [ref=e81]
+        - generic [ref=e83]:
+          - generic [ref=e84]: Interactions
+          - generic [ref=e85]: Messages & requests
+    - button "Logout" [ref=e87] [cursor=pointer]:
+      - img [ref=e88]
+      - generic [ref=e91]: Logout
+  - generic [ref=e92]:
+    - banner [ref=e93]:
+      - generic [ref=e94]: Super Admin Console
+    - main [ref=e95]:
+      - generic [ref=e222]:
+        - generic [ref=e223]:
+          - button "Back" [ref=e224] [cursor=pointer]:
+            - img [ref=e225]
+            - text: Back
+          - heading "Add Organization" [level=1] [ref=e227]
+        - main [ref=e228]:
+          - generic [ref=e229]:
+            - heading "Create New Organization" [level=1] [ref=e230]:
+              - img [ref=e231]
+              - text: Create New Organization
+            - paragraph [ref=e235]: Set up a new hospital organization with all branding and localization
+          - generic [ref=e236]:
+            - generic [ref=e237]:
+              - heading "Basic Information" [level=2] [ref=e238]
+              - generic [ref=e239]:
+                - generic [ref=e240]:
+                  - generic [ref=e241]: Organization Name *
+                  - textbox "Sharma Hospital" [ref=e243]
+                - generic [ref=e244]:
+                  - generic [ref=e245]:
+                    - generic [ref=e246]: Organization Code *
+                    - textbox "Auto-generated from name" [ref=e248]
+                  - text: Code auto-generates from name. Edit manually if needed.
+            - generic [ref=e249]:
+              - heading "Owner / Login Details" [level=2] [ref=e250]:
+                - img [ref=e251]
+                - text: Owner / Login Details
+              - generic [ref=e254]:
+                - generic [ref=e255]:
+                  - generic [ref=e256]: First Name *
+                  - textbox "John" [ref=e258]
+                - generic [ref=e259]:
+                  - generic [ref=e260]: Last Name *
+                  - textbox "Doe" [ref=e262]
+                - generic [ref=e263]:
+                  - generic [ref=e264]: Email (Login ID) *
+                  - textbox "owner@hospital.com" [ref=e266]
+                - generic [ref=e267]:
+                  - generic [ref=e268]: Phone
+                  - textbox "+91 98765 43210" [ref=e270]
+                - generic [ref=e271]:
+                  - generic [ref=e272]: Password *
+                  - generic [ref=e273]:
+                    - textbox "Set owner password" [ref=e274]
+                    - button [ref=e275] [cursor=pointer]:
+                      - img [ref=e276]
+            - generic [ref=e279]:
+              - heading "Branding" [level=2] [ref=e280]
+              - generic [ref=e281]:
+                - generic [ref=e282]:
+                  - generic [ref=e283]: Logo (Upload)
+                  - button "Choose Logo" [ref=e285] [cursor=pointer]:
+                    - img [ref=e286]
+                    - text: Choose Logo
+                - generic [ref=e289]:
+                  - generic [ref=e290]: Favicon (Upload)
+                  - button "Choose Favicon" [ref=e292] [cursor=pointer]:
+                    - img [ref=e293]
+                    - text: Choose Favicon
+                - generic [ref=e297]:
+                  - generic [ref=e298]: Primary Color
+                  - generic [ref=e299]:
+                    - textbox [ref=e300] [cursor=pointer]: "#3b82f6"
+                    - textbox [ref=e301]: "#3B82F6"
+                - generic [ref=e302]:
+                  - generic [ref=e303]: Secondary Color
+                  - generic [ref=e304]:
+                    - textbox [ref=e305] [cursor=pointer]: "#8b5cf6"
+                    - textbox [ref=e306]: "#8B5CF6"
+            - generic [ref=e307]:
+              - heading "Localization" [level=2] [ref=e308]
+              - generic [ref=e309]:
+                - generic [ref=e310]:
+                  - generic [ref=e311]: Timezone
+                  - combobox [ref=e313] [cursor=pointer]:
+                    - option "Asia/Kolkata" [selected]
+                    - option "Asia/Dubai"
+                    - option "Asia/Singapore"
+                    - option "Asia/Tokyo"
+                    - option "Europe/London"
+                    - option "Europe/Paris"
+                    - option "Europe/Berlin"
+                    - option "America/New_York"
+                    - option "America/Chicago"
+                    - option "America/Denver"
+                    - option "America/Los_Angeles"
+                    - option "Australia/Sydney"
+                    - option "Pacific/Auckland"
+                    - option "Africa/Cairo"
+                    - option "Africa/Lagos"
+                    - option "Africa/Nairobi"
+                - generic [ref=e314]:
+                  - generic [ref=e315]: Date Format
+                  - combobox [ref=e317] [cursor=pointer]:
+                    - option "DD/MM/YYYY" [selected]
+                    - option "MM/DD/YYYY"
+                    - option "YYYY-MM-DD"
+                - generic [ref=e318]:
+                  - generic [ref=e319]: Currency
+                  - textbox "INR" [ref=e321]
+                - generic [ref=e322]:
+                  - generic [ref=e323]: Language
+                  - combobox [ref=e325] [cursor=pointer]:
+                    - option "EN" [selected]
+                    - option "FR"
+                    - option "ES"
+                    - option "DE"
+                    - option "AR"
+                    - option "HI"
+                    - option "PT"
+                    - option "ZH"
+            - generic [ref=e326]:
+              - heading "Subscription" [level=2] [ref=e327]
+              - generic [ref=e328]:
+                - generic [ref=e329]:
+                  - generic [ref=e330]: Mode
+                  - combobox [ref=e332] [cursor=pointer]:
+                    - option "Monthly" [selected]
+                    - option "Yearly"
+                    - option "Lifetime"
+                    - option "Per User"
+                - generic [ref=e333]:
+                  - generic [ref=e334]: Rate (₹)
+                  - spinbutton [ref=e336]: "5000"
+            - generic [ref=e337]:
+              - button "Cancel" [ref=e338] [cursor=pointer]
+              - button "Create Organization" [ref=e339] [cursor=pointer]:
+                - img [ref=e340]
+                - text: Create Organization

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MHS — Admin Panel</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      body { background: #0a0a0f; margin: 0; }
+    </style>
+  </head>
+  <body>
+    <script>(function(){const p=new URLSearchParams(location.search);const t=p.get('token');if(t){localStorage.setItem('admin_token',t);history.replaceState(null,'',location.pathname)}})();</script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

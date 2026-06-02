@@ -1,0 +1,44 @@
+name: Local Assistant
+
+version: 1.0.0
+
+models:
+  - name: Qwen Coder
+    provider: ollama
+    model: qwen2.5-coder:7b
+
+  - name: Llama
+    provider: ollama
+    model: llama3.1:8b
+
+tabAutocompleteModel:
+  provider: ollama
+  model: qwen2.5-coder:1.5b-base
+
+embeddingsProvider:
+  provider: ollama
+  model: nomic-embed-text:latest
+
+contextProviders:
+  - provider: code
+  - provider: docs
+  - provider: diff
+  - provider: terminal
+  - provider: folder
+  - provider: problems
+
+experimental:
+  modelContextProtocolServers:
+
+    filesystem:
+      command: npx
+      args:
+        - -y
+        - "@modelcontextprotocol/server-filesystem"
+        - .
+
+    playwright:
+      command: npx
+      args:
+        - -y
+        - "@playwright/mcp"

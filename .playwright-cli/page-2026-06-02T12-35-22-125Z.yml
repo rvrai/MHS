@@ -1,0 +1,452 @@
+- generic [ref=e34]:
+  - complementary [ref=e36]:
+    - generic [ref=e37]:
+      - generic [ref=e38]: MHS Super Admin
+      - button [ref=e39] [cursor=pointer]:
+        - img [ref=e40]
+    - navigation [ref=e42]:
+      - button "Dashboard Reports & Analytics" [ref=e43] [cursor=pointer]:
+        - img [ref=e44]
+        - generic [ref=e49]:
+          - generic [ref=e50]: Dashboard
+          - generic [ref=e51]: Reports & Analytics
+      - button "Organisations Manage hospitals" [ref=e52] [cursor=pointer]:
+        - img [ref=e53]
+        - generic [ref=e57]:
+          - generic [ref=e58]: Organisations
+          - generic [ref=e59]: Manage hospitals
+      - button "Health System status & APIs" [ref=e60] [cursor=pointer]:
+        - img [ref=e61]
+        - generic [ref=e63]:
+          - generic [ref=e64]: Health
+          - generic [ref=e65]: System status & APIs
+      - button "Templates Header/Print layouts" [ref=e66] [cursor=pointer]:
+        - img [ref=e67]
+        - generic [ref=e70]:
+          - generic [ref=e71]: Templates
+          - generic [ref=e72]: Header/Print layouts
+      - button "Dynamic Forms Global form builder" [active] [ref=e73] [cursor=pointer]:
+        - img [ref=e74]
+        - generic [ref=e77]:
+          - generic [ref=e78]: Dynamic Forms
+          - generic [ref=e79]: Global form builder
+      - button "Interactions Messages & requests" [ref=e80] [cursor=pointer]:
+        - img [ref=e81]
+        - generic [ref=e83]:
+          - generic [ref=e84]: Interactions
+          - generic [ref=e85]: Messages & requests
+    - button "Logout" [ref=e87] [cursor=pointer]:
+      - img [ref=e88]
+      - generic [ref=e91]: Logout
+  - generic [ref=e92]:
+    - banner [ref=e93]:
+      - generic [ref=e94]: Super Admin Console
+    - main [ref=e95]:
+      - generic [ref=e649]:
+        - generic [ref=e651]:
+          - heading "Dynamic Clinical & Lab Forms" [level=1] [ref=e652]
+          - paragraph [ref=e653]: 26 forms
+        - generic [ref=e654]:
+          - generic [ref=e655]:
+            - img [ref=e656]
+            - textbox "Search by name or category..." [ref=e659]
+          - generic [ref=e660]:
+            - button "All" [ref=e661] [cursor=pointer]
+            - button "clinical" [ref=e662] [cursor=pointer]
+            - button "lab" [ref=e663] [cursor=pointer]
+            - generic [ref=e664]:
+              - checkbox "Archived" [ref=e665]
+              - text: Archived
+        - generic [ref=e666]:
+          - generic [ref=e667]:
+            - generic [ref=e668]:
+              - img [ref=e670]
+              - generic [ref=e672]:
+                - button "Preview form" [ref=e673] [cursor=pointer]:
+                  - img [ref=e674]
+                - button [ref=e677] [cursor=pointer]:
+                  - img [ref=e678]
+                - button [ref=e681] [cursor=pointer]:
+                  - img [ref=e682]
+            - heading "Complete Blood Count (CBC) - WHO Standard" [level=3] [ref=e685]
+            - paragraph [ref=e686]: Hematology · 4 fields
+            - generic [ref=e687]:
+              - generic [ref=e688]: lab
+              - generic [ref=e689]: Lab Header
+          - generic [ref=e690]:
+            - generic [ref=e691]:
+              - img [ref=e693]
+              - generic [ref=e695]:
+                - button "Preview form" [ref=e696] [cursor=pointer]:
+                  - img [ref=e697]
+                - button [ref=e700] [cursor=pointer]:
+                  - img [ref=e701]
+                - button [ref=e704] [cursor=pointer]:
+                  - img [ref=e705]
+            - heading "Hemoglobin (Hb)" [level=3] [ref=e708]
+            - paragraph [ref=e709]: hematology · 1 fields
+            - generic [ref=e710]:
+              - generic [ref=e711]: lab
+              - generic [ref=e712]: Lab Header
+          - generic [ref=e713]:
+            - generic [ref=e714]:
+              - img [ref=e716]
+              - generic [ref=e718]:
+                - button "Preview form" [ref=e719] [cursor=pointer]:
+                  - img [ref=e720]
+                - button [ref=e723] [cursor=pointer]:
+                  - img [ref=e724]
+                - button [ref=e727] [cursor=pointer]:
+                  - img [ref=e728]
+            - heading "Complete Blood Count (CBC)" [level=3] [ref=e731]
+            - paragraph [ref=e732]: hematology · 14 fields
+            - generic [ref=e733]:
+              - generic [ref=e734]: lab
+              - generic [ref=e735]: Lab Header
+          - generic [ref=e736]:
+            - generic [ref=e737]:
+              - img [ref=e739]
+              - generic [ref=e741]:
+                - button "Preview form" [ref=e742] [cursor=pointer]:
+                  - img [ref=e743]
+                - button [ref=e746] [cursor=pointer]:
+                  - img [ref=e747]
+                - button [ref=e750] [cursor=pointer]:
+                  - img [ref=e751]
+            - heading "Thyroid Profile" [level=3] [ref=e754]
+            - paragraph [ref=e755]: biochemistry · 3 fields
+            - generic [ref=e756]:
+              - generic [ref=e757]: lab
+              - generic [ref=e758]: Lab Header
+          - generic [ref=e759]:
+            - generic [ref=e760]:
+              - img [ref=e762]
+              - generic [ref=e764]:
+                - button "Preview form" [ref=e765] [cursor=pointer]:
+                  - img [ref=e766]
+                - button [ref=e769] [cursor=pointer]:
+                  - img [ref=e770]
+                - button [ref=e773] [cursor=pointer]:
+                  - img [ref=e774]
+            - heading "Hemoglobin (Hb)" [level=3] [ref=e777]
+            - paragraph [ref=e778]: hematology · 1 fields
+            - generic [ref=e779]:
+              - generic [ref=e780]: lab
+              - generic [ref=e781]: Lab Header
+          - generic [ref=e782]:
+            - generic [ref=e783]:
+              - img [ref=e785]
+              - generic [ref=e787]:
+                - button "Preview form" [ref=e788] [cursor=pointer]:
+                  - img [ref=e789]
+                - button [ref=e792] [cursor=pointer]:
+                  - img [ref=e793]
+                - button [ref=e796] [cursor=pointer]:
+                  - img [ref=e797]
+            - heading "Complete Blood Count (CBC)" [level=3] [ref=e800]
+            - paragraph [ref=e801]: hematology · 14 fields
+            - generic [ref=e802]:
+              - generic [ref=e803]: lab
+              - generic [ref=e804]: Lab Header
+          - generic [ref=e805]:
+            - generic [ref=e806]:
+              - img [ref=e808]
+              - generic [ref=e810]:
+                - button "Preview form" [ref=e811] [cursor=pointer]:
+                  - img [ref=e812]
+                - button [ref=e815] [cursor=pointer]:
+                  - img [ref=e816]
+                - button [ref=e819] [cursor=pointer]:
+                  - img [ref=e820]
+            - heading "Glycated Hemoglobin (HbA1c)" [level=3] [ref=e823]
+            - paragraph [ref=e824]: biochemistry · 2 fields
+            - generic [ref=e825]:
+              - generic [ref=e826]: lab
+              - generic [ref=e827]: Lab Header
+          - generic [ref=e828]:
+            - generic [ref=e829]:
+              - img [ref=e831]
+              - generic [ref=e833]:
+                - button "Preview form" [ref=e834] [cursor=pointer]:
+                  - img [ref=e835]
+                - button [ref=e838] [cursor=pointer]:
+                  - img [ref=e839]
+                - button [ref=e842] [cursor=pointer]:
+                  - img [ref=e843]
+            - heading "Glucose (Fasting)" [level=3] [ref=e846]
+            - paragraph [ref=e847]: biochemistry · 2 fields
+            - generic [ref=e848]:
+              - generic [ref=e849]: lab
+              - generic [ref=e850]: Lab Header
+          - generic [ref=e851]:
+            - generic [ref=e852]:
+              - img [ref=e854]
+              - generic [ref=e856]:
+                - button "Preview form" [ref=e857] [cursor=pointer]:
+                  - img [ref=e858]
+                - button [ref=e861] [cursor=pointer]:
+                  - img [ref=e862]
+                - button [ref=e865] [cursor=pointer]:
+                  - img [ref=e866]
+            - heading "Lipid Profile" [level=3] [ref=e869]
+            - paragraph [ref=e870]: biochemistry · 6 fields
+            - generic [ref=e871]:
+              - generic [ref=e872]: lab
+              - generic [ref=e873]: Lab Header
+          - generic [ref=e874]:
+            - generic [ref=e875]:
+              - img [ref=e877]
+              - generic [ref=e879]:
+                - button "Preview form" [ref=e880] [cursor=pointer]:
+                  - img [ref=e881]
+                - button [ref=e884] [cursor=pointer]:
+                  - img [ref=e885]
+                - button [ref=e888] [cursor=pointer]:
+                  - img [ref=e889]
+            - heading "Thyroid Profile" [level=3] [ref=e892]
+            - paragraph [ref=e893]: biochemistry · 3 fields
+            - generic [ref=e894]:
+              - generic [ref=e895]: lab
+              - generic [ref=e896]: Lab Header
+          - generic [ref=e897]:
+            - generic [ref=e898]:
+              - img [ref=e900]
+              - generic [ref=e902]:
+                - button "Preview form" [ref=e903] [cursor=pointer]:
+                  - img [ref=e904]
+                - button [ref=e907] [cursor=pointer]:
+                  - img [ref=e908]
+                - button [ref=e911] [cursor=pointer]:
+                  - img [ref=e912]
+            - heading "Urinalysis" [level=3] [ref=e915]
+            - paragraph [ref=e916]: urinalysis · 17 fields
+            - generic [ref=e917]:
+              - generic [ref=e918]: lab
+              - generic [ref=e919]: Lab Header
+          - generic [ref=e920]:
+            - generic [ref=e921]:
+              - img [ref=e923]
+              - generic [ref=e925]:
+                - button "Preview form" [ref=e926] [cursor=pointer]:
+                  - img [ref=e927]
+                - button [ref=e930] [cursor=pointer]:
+                  - img [ref=e931]
+                - button [ref=e934] [cursor=pointer]:
+                  - img [ref=e935]
+            - heading "Serum Electrolytes" [level=3] [ref=e938]
+            - paragraph [ref=e939]: biochemistry · 9 fields
+            - generic [ref=e940]:
+              - generic [ref=e941]: lab
+              - generic [ref=e942]: Lab Header
+          - generic [ref=e943]:
+            - generic [ref=e944]:
+              - img [ref=e946]
+              - generic [ref=e948]:
+                - button "Preview form" [ref=e949] [cursor=pointer]:
+                  - img [ref=e950]
+                - button [ref=e953] [cursor=pointer]:
+                  - img [ref=e954]
+                - button [ref=e957] [cursor=pointer]:
+                  - img [ref=e958]
+            - heading "Iron Studies" [level=3] [ref=e961]
+            - paragraph [ref=e962]: biochemistry · 4 fields
+            - generic [ref=e963]:
+              - generic [ref=e964]: lab
+              - generic [ref=e965]: Lab Header
+          - generic [ref=e966]:
+            - generic [ref=e967]:
+              - img [ref=e969]
+              - generic [ref=e971]:
+                - button "Preview form" [ref=e972] [cursor=pointer]:
+                  - img [ref=e973]
+                - button [ref=e976] [cursor=pointer]:
+                  - img [ref=e977]
+                - button [ref=e980] [cursor=pointer]:
+                  - img [ref=e981]
+            - heading "Toxicology Screen" [level=3] [ref=e984]
+            - paragraph [ref=e985]: toxicology · 8 fields
+            - generic [ref=e986]:
+              - generic [ref=e987]: lab
+              - generic [ref=e988]: Lab Header
+          - generic [ref=e989]:
+            - generic [ref=e990]:
+              - img [ref=e992]
+              - generic [ref=e994]:
+                - button "Preview form" [ref=e995] [cursor=pointer]:
+                  - img [ref=e996]
+                - button [ref=e999] [cursor=pointer]:
+                  - img [ref=e1000]
+                - button [ref=e1003] [cursor=pointer]:
+                  - img [ref=e1004]
+            - heading "COVID-19 / SARS-CoV-2 Panel" [level=3] [ref=e1007]
+            - paragraph [ref=e1008]: microbiology · 4 fields
+            - generic [ref=e1009]:
+              - generic [ref=e1010]: lab
+              - generic [ref=e1011]: Lab Header
+          - generic [ref=e1012]:
+            - generic [ref=e1013]:
+              - img [ref=e1015]
+              - generic [ref=e1017]:
+                - button "Preview form" [ref=e1018] [cursor=pointer]:
+                  - img [ref=e1019]
+                - button [ref=e1022] [cursor=pointer]:
+                  - img [ref=e1023]
+                - button [ref=e1026] [cursor=pointer]:
+                  - img [ref=e1027]
+            - heading "Genetic/Pharmacogenomic Panel" [level=3] [ref=e1030]
+            - paragraph [ref=e1031]: molecular · 6 fields
+            - generic [ref=e1032]:
+              - generic [ref=e1033]: lab
+              - generic [ref=e1034]: Lab Header
+          - generic [ref=e1035]:
+            - generic [ref=e1036]:
+              - img [ref=e1038]
+              - generic [ref=e1040]:
+                - button "Preview form" [ref=e1041] [cursor=pointer]:
+                  - img [ref=e1042]
+                - button [ref=e1045] [cursor=pointer]:
+                  - img [ref=e1046]
+                - button [ref=e1049] [cursor=pointer]:
+                  - img [ref=e1050]
+            - heading "Liver Function Test (LFT)" [level=3] [ref=e1053]
+            - paragraph [ref=e1054]: biochemistry · 8 fields
+            - generic [ref=e1055]:
+              - generic [ref=e1056]: lab
+              - generic [ref=e1057]: Clinical Header
+          - generic [ref=e1058]:
+            - generic [ref=e1059]:
+              - img [ref=e1061]
+              - generic [ref=e1063]:
+                - button "Preview form" [ref=e1064] [cursor=pointer]:
+                  - img [ref=e1065]
+                - button [ref=e1068] [cursor=pointer]:
+                  - img [ref=e1069]
+                - button [ref=e1072] [cursor=pointer]:
+                  - img [ref=e1073]
+            - heading "Renal Function Test (RFT)" [level=3] [ref=e1076]
+            - paragraph [ref=e1077]: biochemistry · 6 fields
+            - generic [ref=e1078]:
+              - generic [ref=e1079]: lab
+              - generic [ref=e1080]: Clinical Header
+          - generic [ref=e1081]:
+            - generic [ref=e1082]:
+              - img [ref=e1084]
+              - generic [ref=e1088]:
+                - button "Preview form" [ref=e1089] [cursor=pointer]:
+                  - img [ref=e1090]
+                - button [ref=e1093] [cursor=pointer]:
+                  - img [ref=e1094]
+                - button [ref=e1097] [cursor=pointer]:
+                  - img [ref=e1098]
+            - heading "Vital Signs — Basic" [level=3] [ref=e1101]
+            - paragraph [ref=e1102]: vitals · 8 fields
+            - generic [ref=e1103]:
+              - generic [ref=e1104]: clinical
+              - generic [ref=e1105]: Clinical Header
+          - generic [ref=e1106]:
+            - generic [ref=e1107]:
+              - img [ref=e1109]
+              - generic [ref=e1113]:
+                - button "Preview form" [ref=e1114] [cursor=pointer]:
+                  - img [ref=e1115]
+                - button [ref=e1118] [cursor=pointer]:
+                  - img [ref=e1119]
+                - button [ref=e1122] [cursor=pointer]:
+                  - img [ref=e1123]
+            - heading "Vital Signs — Blood Pressure Only" [level=3] [ref=e1126]
+            - paragraph [ref=e1127]: vitals · 4 fields
+            - generic [ref=e1128]:
+              - generic [ref=e1129]: clinical
+              - generic [ref=e1130]: Clinical Header
+          - generic [ref=e1131]:
+            - generic [ref=e1132]:
+              - img [ref=e1134]
+              - generic [ref=e1138]:
+                - button "Preview form" [ref=e1139] [cursor=pointer]:
+                  - img [ref=e1140]
+                - button [ref=e1143] [cursor=pointer]:
+                  - img [ref=e1144]
+                - button [ref=e1147] [cursor=pointer]:
+                  - img [ref=e1148]
+            - heading "Common Cold / Fever Assessment" [level=3] [ref=e1151]
+            - paragraph [ref=e1152]: general · 10 fields
+            - generic [ref=e1153]:
+              - generic [ref=e1154]: clinical
+              - generic [ref=e1155]: Clinical Header
+          - generic [ref=e1156]:
+            - generic [ref=e1157]:
+              - img [ref=e1159]
+              - generic [ref=e1163]:
+                - button "Preview form" [ref=e1164] [cursor=pointer]:
+                  - img [ref=e1165]
+                - button [ref=e1168] [cursor=pointer]:
+                  - img [ref=e1169]
+                - button [ref=e1172] [cursor=pointer]:
+                  - img [ref=e1173]
+            - heading "Pediatric Growth Assessment" [level=3] [ref=e1176]
+            - paragraph [ref=e1177]: pediatric · 7 fields
+            - generic [ref=e1178]:
+              - generic [ref=e1179]: clinical
+              - generic [ref=e1180]: Clinical Header
+          - generic [ref=e1181]:
+            - generic [ref=e1182]:
+              - img [ref=e1184]
+              - generic [ref=e1188]:
+                - button "Preview form" [ref=e1189] [cursor=pointer]:
+                  - img [ref=e1190]
+                - button [ref=e1193] [cursor=pointer]:
+                  - img [ref=e1194]
+                - button [ref=e1197] [cursor=pointer]:
+                  - img [ref=e1198]
+            - heading "Prenatal Checkup" [level=3] [ref=e1201]
+            - paragraph [ref=e1202]: obstetric · 9 fields
+            - generic [ref=e1203]:
+              - generic [ref=e1204]: clinical
+              - generic [ref=e1205]: Clinical Header
+          - generic [ref=e1206]:
+            - generic [ref=e1207]:
+              - img [ref=e1209]
+              - generic [ref=e1213]:
+                - button "Preview form" [ref=e1214] [cursor=pointer]:
+                  - img [ref=e1215]
+                - button [ref=e1218] [cursor=pointer]:
+                  - img [ref=e1219]
+                - button [ref=e1222] [cursor=pointer]:
+                  - img [ref=e1223]
+            - heading "Diabetes Follow-up" [level=3] [ref=e1226]
+            - paragraph [ref=e1227]: general · 7 fields
+            - generic [ref=e1228]:
+              - generic [ref=e1229]: clinical
+              - generic [ref=e1230]: Clinical Header
+          - generic [ref=e1231]:
+            - generic [ref=e1232]:
+              - img [ref=e1234]
+              - generic [ref=e1238]:
+                - button "Preview form" [ref=e1239] [cursor=pointer]:
+                  - img [ref=e1240]
+                - button [ref=e1243] [cursor=pointer]:
+                  - img [ref=e1244]
+                - button [ref=e1247] [cursor=pointer]:
+                  - img [ref=e1248]
+            - heading "Cardiac Risk Assessment" [level=3] [ref=e1251]
+            - paragraph [ref=e1252]: cardiac · 8 fields
+            - generic [ref=e1253]:
+              - generic [ref=e1254]: clinical
+              - generic [ref=e1255]: Clinical Header
+          - generic [ref=e1256]:
+            - generic [ref=e1257]:
+              - img [ref=e1259]
+              - generic [ref=e1263]:
+                - button "Preview form" [ref=e1264] [cursor=pointer]:
+                  - img [ref=e1265]
+                - button [ref=e1268] [cursor=pointer]:
+                  - img [ref=e1269]
+                - button [ref=e1272] [cursor=pointer]:
+                  - img [ref=e1273]
+            - heading "Mental Health Screening (PHQ-9/GAD-7)" [level=3] [ref=e1276]
+            - paragraph [ref=e1277]: neurological · 5 fields
+            - generic [ref=e1278]:
+              - generic [ref=e1279]: clinical
+              - generic [ref=e1280]: Clinical Header
+        - button [ref=e1281] [cursor=pointer]:
+          - img [ref=e1282]

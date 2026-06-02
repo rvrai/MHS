@@ -1,0 +1,103 @@
+- generic [ref=e34]:
+  - complementary [ref=e36]:
+    - generic [ref=e37]:
+      - generic [ref=e38]: MHS Super Admin
+      - button [ref=e39] [cursor=pointer]:
+        - img [ref=e40]
+    - navigation [ref=e42]:
+      - button "Dashboard Reports & Analytics" [ref=e43] [cursor=pointer]:
+        - img [ref=e44]
+        - generic [ref=e49]:
+          - generic [ref=e50]: Dashboard
+          - generic [ref=e51]: Reports & Analytics
+      - button "Organisations Manage hospitals" [ref=e52] [cursor=pointer]:
+        - img [ref=e53]
+        - generic [ref=e57]:
+          - generic [ref=e58]: Organisations
+          - generic [ref=e59]: Manage hospitals
+      - button "Health System status & APIs" [ref=e60] [cursor=pointer]:
+        - img [ref=e61]
+        - generic [ref=e63]:
+          - generic [ref=e64]: Health
+          - generic [ref=e65]: System status & APIs
+      - button "Templates Header/Print layouts" [ref=e66] [cursor=pointer]:
+        - img [ref=e67]
+        - generic [ref=e70]:
+          - generic [ref=e71]: Templates
+          - generic [ref=e72]: Header/Print layouts
+      - button "Dynamic Forms Global form builder" [ref=e73] [cursor=pointer]:
+        - img [ref=e74]
+        - generic [ref=e77]:
+          - generic [ref=e78]: Dynamic Forms
+          - generic [ref=e79]: Global form builder
+      - button "Interactions Messages & requests" [ref=e80] [cursor=pointer]:
+        - img [ref=e81]
+        - generic [ref=e83]:
+          - generic [ref=e84]: Interactions
+          - generic [ref=e85]: Messages & requests
+    - button "Logout" [ref=e87] [cursor=pointer]:
+      - img [ref=e88]
+      - generic [ref=e91]: Logout
+  - generic [ref=e92]:
+    - banner [ref=e93]:
+      - generic [ref=e94]: Super Admin Console
+    - main [ref=e95]:
+      - generic [ref=e96]:
+        - generic [ref=e97]:
+          - heading "Dashboard" [level=1] [ref=e98]
+          - paragraph [ref=e99]: Platform Overview
+        - generic [ref=e100]:
+          - generic [ref=e101]:
+            - img [ref=e104]
+            - generic [ref=e108]: "2"
+            - generic [ref=e109]: Total Organisations
+          - generic [ref=e110]:
+            - img [ref=e113]
+            - generic [ref=e115]: "1"
+            - generic [ref=e116]: Active (Live)
+          - generic [ref=e117]:
+            - img [ref=e120]
+            - generic [ref=e122]: ₹5,000
+            - generic [ref=e123]: Monthly Revenue (MRR)
+          - generic [ref=e124]:
+            - img [ref=e127]
+            - generic [ref=e132]: "2"
+            - generic [ref=e133]: Total Orgs
+        - generic [ref=e134]:
+          - generic [ref=e135]:
+            - heading "Revenue Trend" [level=2] [ref=e136]:
+              - img [ref=e137]
+              - text: Revenue Trend
+            - generic [ref=e141]: Revenue chart — coming soon
+          - generic [ref=e142]:
+            - heading "Recent Activity" [level=2] [ref=e143]:
+              - img [ref=e144]
+              - text: Recent Activity
+            - generic [ref=e146]:
+              - generic [ref=e147]:
+                - generic [ref=e149]: Organization status updated
+                - generic [ref=e150]: Just now
+              - generic [ref=e151]:
+                - generic [ref=e153]: Organization status updated
+                - generic [ref=e154]: Just now
+              - generic [ref=e155]:
+                - generic [ref=e157]: Organization status updated
+                - generic [ref=e158]: Just now
+              - generic [ref=e159]:
+                - generic [ref=e161]: Organization status updated
+                - generic [ref=e162]: Just now
+        - generic [ref=e163]:
+          - heading "Quick Actions" [level=2] [ref=e164]
+          - generic [ref=e165]:
+            - button "Manage Organisations" [ref=e166] [cursor=pointer]:
+              - img [ref=e167]
+              - text: Manage Organisations
+            - button "View Health" [ref=e171] [cursor=pointer]:
+              - img [ref=e172]
+              - text: View Health
+            - button "Dynamic Forms" [ref=e174] [cursor=pointer]:
+              - img [ref=e175]
+              - text: Dynamic Forms
+            - button "Interactions" [ref=e178] [cursor=pointer]:
+              - img [ref=e179]
+              - text: Interactions

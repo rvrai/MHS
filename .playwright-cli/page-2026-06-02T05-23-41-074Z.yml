@@ -1,0 +1,72 @@
+- generic [ref=e16]:
+  - complementary [ref=e18]:
+    - generic [ref=e19]:
+      - generic [ref=e20]: MHS Super Admin
+      - button [ref=e21] [cursor=pointer]:
+        - img [ref=e22]
+    - navigation [ref=e24]:
+      - button "Dashboard Reports & Analytics" [ref=e25] [cursor=pointer]:
+        - img [ref=e26]
+        - generic [ref=e31]:
+          - generic [ref=e32]: Dashboard
+          - generic [ref=e33]: Reports & Analytics
+      - button "Organisations Manage hospitals" [ref=e34] [cursor=pointer]:
+        - img [ref=e35]
+        - generic [ref=e39]:
+          - generic [ref=e40]: Organisations
+          - generic [ref=e41]: Manage hospitals
+      - button "Health System status & APIs" [ref=e42] [cursor=pointer]:
+        - img [ref=e43]
+        - generic [ref=e45]:
+          - generic [ref=e46]: Health
+          - generic [ref=e47]: System status & APIs
+      - button "Templates Header/Print layouts" [ref=e48] [cursor=pointer]:
+        - img [ref=e49]
+        - generic [ref=e52]:
+          - generic [ref=e53]: Templates
+          - generic [ref=e54]: Header/Print layouts
+      - button "Dynamic Forms Global form builder" [ref=e55] [cursor=pointer]:
+        - img [ref=e56]
+        - generic [ref=e59]:
+          - generic [ref=e60]: Dynamic Forms
+          - generic [ref=e61]: Global form builder
+      - button "Interactions Messages & requests" [ref=e62] [cursor=pointer]:
+        - img [ref=e63]
+        - generic [ref=e65]:
+          - generic [ref=e66]: Interactions
+          - generic [ref=e67]: Messages & requests
+    - button "Logout" [ref=e69] [cursor=pointer]:
+      - img [ref=e70]
+      - generic [ref=e73]: Logout
+  - generic [ref=e74]:
+    - banner [ref=e75]:
+      - generic [ref=e76]: Super Admin Console
+    - main [ref=e77]:
+      - generic [ref=e204]:
+        - button "← Back to Organizations" [ref=e205] [cursor=pointer]
+        - generic [ref=e206]:
+          - generic [ref=e207]:
+            - generic [ref=e208]:
+              - heading "Max Hospital" [level=2] [ref=e209]
+              - paragraph [ref=e210]: MAXHOSPICOJG · monthly · ₹5000
+            - generic [ref=e211]:
+              - generic [ref=e212]: onboarded
+              - button "⚡ Login as Owner" [ref=e213] [cursor=pointer]
+          - generic [ref=e214]:
+            - generic [ref=e215]: "Status:"
+            - button "Demo" [ref=e216] [cursor=pointer]
+            - button "Live" [disabled] [ref=e217]
+            - button "Pause" [ref=e218] [cursor=pointer]
+            - button "Archive" [ref=e219] [cursor=pointer]
+          - generic [ref=e220]:
+            - button "overview" [ref=e221] [cursor=pointer]
+            - button "staff" [active] [ref=e222] [cursor=pointer]
+            - button "customers" [ref=e223] [cursor=pointer]
+            - button "features" [ref=e224] [cursor=pointer]
+          - generic [ref=e246]:
+            - generic [ref=e247]:
+              - heading "Staff (0)" [level=3] [ref=e248]
+              - generic [ref=e249]:
+                - checkbox "Show Archived" [ref=e250]
+                - text: Show Archived
+            - paragraph [ref=e251]: No staff members

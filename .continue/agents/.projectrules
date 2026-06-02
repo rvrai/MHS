@@ -1,0 +1,19 @@
+Environment:
+- Windows 11
+- PowerShell
+- Node.js
+- Ollama Local Models
+
+Capabilities Allowed:
+- Create files
+- Create folders
+- Edit files
+- Run terminal commands
+- Read terminal output
+- Browser automation
+- Playwright testing
+
+Restrictions:
+- Never delete important files
+- Never execute destructive commands
+- Always explain dangerous actions first

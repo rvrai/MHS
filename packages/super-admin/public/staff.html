@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MHS — Staff Panel</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{background:#0A0E17;color:#F1F5F9;font-family:Inter,system-ui,sans-serif}</style>
+<script>
+tailwind.config={darkMode:'class',theme:{extend:{colors:{'bg-void':'#0A0E17','bg-deep':'#0F1420','glass-border':'rgba(255,255,255,0.06)','text-primary':'#F1F5F9','text-secondary':'#94A3B8','text-link':'#60A5FA','primary':'#3B82F6','success':'#10B981','error':'#EF4444'}}}}
+</script>
+</head>
+<body class="bg-bg-void min-h-screen flex items-center justify-center p-4">
+<div class="bg-[rgba(28,35,51,0.65)] backdrop-blur-md border border-glass-border rounded-2xl p-8 w-full max-w-md">
+<div class="text-center mb-6"><h1 class="text-3xl font-bold text-text-primary">Staff Panel</h1><p class="text-text-secondary text-sm">Doctor / Nurse / Lab Login</p></div>
+<form id="loginForm" class="space-y-4">
+<div><label class="block text-sm text-text-secondary mb-1">Email</label><input id="email" type="email" class="w-full h-10 px-3 rounded-md bg-bg-deep/60 border border-glass-border text-text-primary focus:outline-none focus:border-success" placeholder="doctor@hospital.com" required></div>
+<div><label class="block text-sm text-text-secondary mb-1">Password</label><input id="password" type="password" class="w-full h-10 px-3 rounded-md bg-bg-deep/60 border border-glass-border text-text-primary focus:outline-none focus:border-success" required></div>
+<div id="error" class="hidden bg-red-500/10 border border-red-500/20 text-error text-sm rounded-md px-3 py-2"></div>
+<button type="submit" class="w-full h-10 rounded-md bg-gradient-to-r from-success to-emerald-600 text-white font-medium">Sign In</button>
+</form>
+<p class="text-center mt-4 text-sm"><a href="http://localhost:5173" class="text-text-link hover:text-text-link-hover">← Back to Portal Selector</a></p>
+</div>
+<script>
+document.getElementById('loginForm').addEventListener('submit',async(e)=>{e.preventDefault();const email=document.getElementById('email').value,password=document.getElementById('password').value;try{const res=await fetch('http://localhost:3003/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});const data=await res.json();if(!res.ok)throw new Error(data.error?.message||'Login failed');localStorage.setItem('staff_token',data.data.token);window.location.href='/staff-dashboard.html'}catch(err){document.getElementById('error').textContent=err.message;document.getElementById('error').classList.remove('hidden')}});
+</script>
+</body>
+</html>

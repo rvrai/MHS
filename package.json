@@ -1,0 +1,33 @@
+{
+  "name": "mhs",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MHS — Medical Hospital System (White-Label Hospital ERP)",
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "dev:sa": "turbo run dev --filter=@mhs/super-admin",
+    "dev:admin": "turbo run dev --filter=@mhs/admin",
+    "dev:staff": "turbo run dev --filter=@mhs/staff",
+    "dev:customer": "turbo run dev --filter=@mhs/customer",
+    "dev:server": "turbo run dev --filter=@mhs/server",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "migrate": "node server/migrations/runner.js up",
+    "migrate:down": "node server/migrations/runner.js down",
+    "clean": "turbo run clean && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "tsx": "^4.7.0",
+    "turbo": "^2.0.0",
+    "typescript": "^5.4.0"
+  },
+  "packageManager": "pnpm@9.0.0",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "multer": "1.4.5-lts.1"
+  }
+}

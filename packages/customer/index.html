@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MHS — Patient Portal</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{background:#0A0E17;color:#F1F5F9;font-family:Inter,system-ui,sans-serif}</style>
+<script>
+tailwind.config={darkMode:'class',theme:{extend:{colors:{'bg-void':'#0A0E17','bg-deep':'#0F1420','glass-border':'rgba(255,255,255,0.06)','text-primary':'#F1F5F9','text-secondary':'#94A3B8','text-link':'#60A5FA','primary':'#06B6D4','accent':'#06B6D4','error':'#EF4444'}}}}
+</script>
+</head>
+<body class="bg-bg-void min-h-screen flex items-center justify-center p-4">
+<script>(function(){const p=new URLSearchParams(location.search);const t=p.get('token');if(t){localStorage.setItem('customer_token',t);history.replaceState(null,'',location.pathname)}})();</script>
+<div class="bg-[rgba(28,35,51,0.65)] backdrop-blur-md border border-glass-border rounded-2xl p-8 w-full max-w-md">
+<div class="text-center mb-6"><h1 class="text-3xl font-bold text-text-primary">Patient Portal</h1><p class="text-text-secondary text-sm">Login with OTP</p></div>
+<form id="otpForm" class="space-y-4">
+<div><label class="block text-sm text-text-secondary mb-1">Mobile Number or Email</label><input id="contact" type="text" class="w-full h-10 px-3 rounded-md bg-bg-deep/60 border border-glass-border text-text-primary focus:outline-none focus:border-accent" placeholder="9876543210" required></div>
+<div id="otpSection" class="hidden space-y-4">
+<div><label class="block text-sm text-text-secondary mb-1">OTP Code</label><input id="otp" type="text" maxlength="6" class="w-full h-10 px-3 rounded-md bg-bg-deep/60 border border-glass-border text-text-primary focus:outline-none focus:border-accent text-center text-2xl tracking-widest" placeholder="000000"></div>
+<button type="submit" class="w-full h-10 rounded-md bg-gradient-to-r from-accent to-cyan-600 text-white font-medium">Verify & Sign In</button>
+</div>
+<button id="sendOtp" type="button" class="w-full h-10 rounded-md bg-gradient-to-r from-accent to-cyan-600 text-white font-medium">Send OTP</button>
+<div id="error" class="hidden bg-red-500/10 border border-red-500/20 text-error text-sm rounded-md px-3 py-2"></div>
+</form>
+<p class="text-center mt-4 text-sm"><a href="http://localhost:5173" class="text-text-link hover:text-text-link-hover">← Back to Portal Selector</a></p>
+</div>
+<script>
+document.getElementById('sendOtp').addEventListener('click',async()=>{const contact=document.getElementById('contact').value;try{const res=await fetch('http://localhost:3004/api/auth/request-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contact})});const data=await res.json();if(!res.ok)throw new Error(data.error?.message);document.getElementById('sendOtp').classList.add('hidden');document.getElementById('otpSection').classList.remove('hidden');alert('OTP sent! (Check console in dev mode)')}catch(err){document.getElementById('error').textContent=err.message;document.getElementById('error').classList.remove('hidden')}});
+document.getElementById('otpForm').addEventListener('submit',async(e)=>{e.preventDefault();const contact=document.getElementById('contact').value,otp=document.getElementById('otp').value;try{const res=await fetch('http://localhost:3004/api/auth/verify-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contact,otp})});const data=await res.json();if(!res.ok)throw new Error(data.error?.message||'Invalid OTP');localStorage.setItem('customer_token',data.data.token);window.location.href='/'}catch(err){document.getElementById('error').textContent=err.message;document.getElementById('error').classList.remove('hidden')}});
+</script>
+</body>
+</html>

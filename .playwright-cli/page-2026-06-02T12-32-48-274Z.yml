@@ -1,0 +1,21 @@
+- generic [ref=e4]:
+  - heading "MHS" [level=1] [ref=e5]
+  - paragraph [ref=e6]: Medical Hospital System — White-Label ERP
+  - generic [ref=e7]:
+    - link "Super Admin Platform Owner — Manage all organizations" [ref=e8] [cursor=pointer]:
+      - /url: /login
+      - generic [ref=e9]: Super Admin
+      - paragraph [ref=e10]: Platform Owner — Manage all organizations
+    - link "Admin Panel Hospital Owners & Admins" [ref=e11] [cursor=pointer]:
+      - /url: /admin.html
+      - generic [ref=e12]: Admin Panel
+      - paragraph [ref=e13]: Hospital Owners & Admins
+    - link "Staff Panel Doctors, Nurses, Lab Technicians, HR" [ref=e14] [cursor=pointer]:
+      - /url: /staff.html
+      - generic [ref=e15]: Staff Panel
+      - paragraph [ref=e16]: Doctors, Nurses, Lab Technicians, HR
+    - link "Patient Portal Patients — Book appointments, view records" [ref=e17] [cursor=pointer]:
+      - /url: /customer.html
+      - generic [ref=e18]: Patient Portal
+      - paragraph [ref=e19]: Patients — Book appointments, view records
+  - paragraph [ref=e20]: All 4 panels share the same MongoDB database with strict tenant isolation

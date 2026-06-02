@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en" class="dark">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Staff Dashboard — MHS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{background:#0A0E17;color:#F1F5F9;font-family:Inter,system-ui,sans-serif}</style>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{'bg-void':'#0A0E17','bg-deep':'#0F1420','glass-border':'rgba(255,255,255,0.06)','glass-border-hover':'rgba(255,255,255,0.12)','text-primary':'#F1F5F9','text-secondary':'#94A3B8','text-tertiary':'#64748B','text-link':'#60A5FA','primary':'#3B82F6','success':'#10B981','error':'#EF4444','warning':'#F59E0B','glass-medium':'rgba(28,35,51,0.65)'}}}}</script>
+</head>
+<body class="bg-bg-void min-h-screen">
+<header class="h-14 bg-bg-deep/80 backdrop-blur-md border-b border-glass-border flex items-center px-6 gap-4">
+<h1 class="text-lg font-bold text-text-primary">Staff Panel</h1><div class="flex-1"></div>
+<button onclick="logout()" class="text-sm text-text-link">Sign Out</button>
+</header>
+<div class="flex">
+<aside class="w-56 bg-[rgba(21,27,40,0.55)] backdrop-blur-md border-r border-glass-border min-h-[calc(100vh-56px)] p-4 space-y-2">
+<button onclick="showTab('patients')" class="w-full text-left px-3 py-2 rounded-md text-sm text-text-secondary hover:text-text-primary hover:bg-white/5">🔍 Patient Search</button>
+<button onclick="showTab('visits')" class="w-full text-left px-3 py-2 rounded-md text-sm text-text-secondary hover:text-text-primary hover:bg-white/5">📋 My Visits</button>
+<button onclick="showTab('attendance')" class="w-full text-left px-3 py-2 rounded-md text-sm text-text-secondary hover:text-text-primary hover:bg-white/5">⏰ Attendance</button>
+<button onclick="showTab('approvals')" class="w-full text-left px-3 py-2 rounded-md text-sm text-text-secondary hover:text-text-primary hover:bg-white/5">✅ Approvals</button>
+</aside>
+<main class="flex-1 p-6"><div id="content"></div></main></div>
+<script>
+const token=localStorage.getItem('staff_token');if(!token)location.href='/staff.html';
+const API='http://localhost:3003/api';
+const h={Authorization:`Bearer ${token}`};
+async function api(url){const r=await fetch(API+url,{headers:h});return r.json()}
+function logout(){localStorage.removeItem('staff_token');location.href='/staff.html'}
+
+async function showTab(tab){
+const c=document.getElementById('content');
+if(tab==='patients'){
+c.innerHTML=`<h2 class="text-xl font-bold mb-4">Patient Search</h2>
+<div class="flex gap-3 mb-4"><input id="searchQ" class="flex-1 h-10 px-3 rounded-md bg-bg-deep/60 border border-glass-border text-text-primary focus:outline-none focus:border-success" placeholder="Search by name..."><button onclick="searchPatients()" class="px-4 py-2 rounded-md bg-success text-white text-sm">Search</button></div>
+<div id="results"></div>`;
+window.searchPatients=async()=>{const q=document.getElementById('searchQ').value;try{const r=await api('/patients?query='+q);const p=r.data||[];document.getElementById('results').innerHTML=p.length?p.map(pt=>`<div class="bg-glass-medium border border-glass-border rounded-lg p-4 mb-3 flex justify-between"><div><h3 class="font-semibold">${pt.firstName} ${pt.lastName}</h3><p class="text-text-secondary text-sm">${pt.gender||''} · ${pt.dateOfBirth||''}</p></div><button onclick="alert('View patient history')" class="text-text-link text-sm">View History</button></div>`).join(''):'<p class="text-text-tertiary">No patients found</p>'}catch(e){document.getElementById('results').innerHTML='<p class="text-error">Search failed</p>'}}}
+if(tab==='visits'){c.innerHTML='<h2 class="text-xl font-bold mb-4">My Visits</h2><p class="text-text-tertiary">No visits recorded yet. Use Patient Search to start a new visit.</p>'}
+if(tab==='attendance'){try{const r=await api('/hr/attendance');const a=r.data||[];c.innerHTML='<div class="flex justify-between mb-4"><h2 class="text-xl font-bold">Attendance</h2><button onclick="markAttendance()" class="px-4 py-2 rounded-md bg-success text-white text-sm">Check In</button></div>'+a.map(d=>`<div class="bg-glass-medium border border-glass-border rounded-lg p-3 mb-2">📅 ${d.date||'Today'} — ${d.status||'present'}</div>`).join('')||'<p class="text-text-tertiary">No attendance records</p>';window.markAttendance=async()=>{try{await fetch(API+'/hr/attendance',{method:'POST',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify({})});alert('Attendance marked!');showTab('attendance')}catch(e){alert('Failed')}}}catch(e){c.innerHTML='<p class="text-error">Failed to load attendance</p>'}}
+if(tab==='approvals'){try{const r=await api('/approvals/pending');const a=r.data||[];c.innerHTML='<h2 class="text-xl font-bold mb-4">Pending Approvals</h2>'+a.map(i=>`<div class="bg-glass-medium border border-glass-border rounded-lg p-4 mb-3"><p>Approval item</p></div>`).join('')||'<p class="text-text-tertiary">No pending approvals</p>'}catch(e){c.innerHTML='<p class="text-text-tertiary">No pending approvals</p>'}}
+}
+showTab('patients');
+</script>
+</body></html>

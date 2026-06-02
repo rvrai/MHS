@@ -1,0 +1,114 @@
+- generic [ref=e16]:
+  - complementary [ref=e18]:
+    - generic [ref=e19]:
+      - generic [ref=e20]: MHS Super Admin
+      - button [ref=e21] [cursor=pointer]:
+        - img [ref=e22]
+    - navigation [ref=e24]:
+      - button "Dashboard Reports & Analytics" [ref=e25] [cursor=pointer]:
+        - img [ref=e26]
+        - generic [ref=e31]:
+          - generic [ref=e32]: Dashboard
+          - generic [ref=e33]: Reports & Analytics
+      - button "Organisations Manage hospitals" [ref=e34] [cursor=pointer]:
+        - img [ref=e35]
+        - generic [ref=e39]:
+          - generic [ref=e40]: Organisations
+          - generic [ref=e41]: Manage hospitals
+      - button "Health System status & APIs" [ref=e42] [cursor=pointer]:
+        - img [ref=e43]
+        - generic [ref=e45]:
+          - generic [ref=e46]: Health
+          - generic [ref=e47]: System status & APIs
+      - button "Templates Header/Print layouts" [ref=e48] [cursor=pointer]:
+        - img [ref=e49]
+        - generic [ref=e52]:
+          - generic [ref=e53]: Templates
+          - generic [ref=e54]: Header/Print layouts
+      - button "Dynamic Forms Global form builder" [ref=e55] [cursor=pointer]:
+        - img [ref=e56]
+        - generic [ref=e59]:
+          - generic [ref=e60]: Dynamic Forms
+          - generic [ref=e61]: Global form builder
+      - button "Interactions Messages & requests" [active] [ref=e62] [cursor=pointer]:
+        - img [ref=e63]
+        - generic [ref=e65]:
+          - generic [ref=e66]: Interactions
+          - generic [ref=e67]: Messages & requests
+    - button "Logout" [ref=e69] [cursor=pointer]:
+      - img [ref=e70]
+      - generic [ref=e73]: Logout
+  - generic [ref=e74]:
+    - banner [ref=e75]:
+      - generic [ref=e76]: Super Admin Console
+    - main [ref=e77]:
+      - generic [ref=e797]:
+        - generic [ref=e798]:
+          - heading "Interactions" [level=1] [ref=e799]
+          - paragraph [ref=e800]: 2 pending · Messages, queries, reviews & requests from across the platform
+        - generic [ref=e801]:
+          - button "all 4" [ref=e802] [cursor=pointer]:
+            - img [ref=e803]
+            - text: all
+            - generic [ref=e806]: "4"
+          - button "message 1" [ref=e807] [cursor=pointer]:
+            - img [ref=e808]
+            - text: message
+            - generic [ref=e811]: "1"
+          - button "query 1" [ref=e812] [cursor=pointer]:
+            - img [ref=e813]
+            - text: query
+            - generic [ref=e816]: "1"
+          - button "review 1" [ref=e817] [cursor=pointer]:
+            - img [ref=e818]
+            - text: review
+            - generic [ref=e820]: "1"
+          - button "request 1" [ref=e821] [cursor=pointer]:
+            - img [ref=e822]
+            - text: request
+            - generic [ref=e824]: "1"
+        - generic [ref=e825]:
+          - generic [ref=e827]:
+            - img [ref=e829]
+            - generic [ref=e832]:
+              - generic [ref=e833]:
+                - generic [ref=e834]: How to add new patient?
+                - generic [ref=e835]: pending
+              - paragraph [ref=e836]: I need help adding a new patient record.
+              - generic [ref=e837]:
+                - generic [ref=e838]: Dr. Sharma · staff
+                - generic [ref=e839]: Test Hospital
+                - generic [ref=e840]: 30/05/2026
+          - generic [ref=e842]:
+            - img [ref=e844]
+            - generic [ref=e846]:
+              - generic [ref=e847]:
+                - generic [ref=e848]: Feature activation request
+                - generic [ref=e849]: pending
+              - paragraph [ref=e850]: Please enable the Radiology module.
+              - generic [ref=e851]:
+                - generic [ref=e852]: Admin John · admin
+                - generic [ref=e853]: Test Hospital
+                - generic [ref=e854]: 30/05/2026
+          - generic [ref=e856]:
+            - img [ref=e858]
+            - generic [ref=e860]:
+              - generic [ref=e861]:
+                - generic [ref=e862]: Great service
+                - generic [ref=e863]: resolved
+              - paragraph [ref=e864]: Very happy with the online booking.
+              - generic [ref=e865]:
+                - generic [ref=e866]: Patient Ravi · customer
+                - generic [ref=e867]: Test Hospital
+                - generic [ref=e868]: 29/05/2026
+          - generic [ref=e870]:
+            - img [ref=e872]
+            - generic [ref=e875]:
+              - generic [ref=e876]:
+                - generic [ref=e877]: Thank you
+                - generic [ref=e878]: resolved
+              - paragraph [ref=e879]: The system is working well.
+              - generic [ref=e880]:
+                - generic [ref=e881]: Dr. Patel · staff
+                - generic [ref=e882]: Test Hospital
+                - generic [ref=e883]: 29/05/2026

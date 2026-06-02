@@ -1,0 +1,126 @@
+- generic [ref=e16]:
+  - complementary [ref=e18]:
+    - generic [ref=e19]:
+      - generic [ref=e20]: MHS Super Admin
+      - button [ref=e21] [cursor=pointer]:
+        - img [ref=e22]
+    - navigation [ref=e24]:
+      - button "Dashboard Reports & Analytics" [ref=e25] [cursor=pointer]:
+        - img [ref=e26]
+        - generic [ref=e31]:
+          - generic [ref=e32]: Dashboard
+          - generic [ref=e33]: Reports & Analytics
+      - button "Organisations Manage hospitals" [ref=e34] [cursor=pointer]:
+        - img [ref=e35]
+        - generic [ref=e39]:
+          - generic [ref=e40]: Organisations
+          - generic [ref=e41]: Manage hospitals
+      - button "Health System status & APIs" [active] [ref=e42] [cursor=pointer]:
+        - img [ref=e43]
+        - generic [ref=e45]:
+          - generic [ref=e46]: Health
+          - generic [ref=e47]: System status & APIs
+      - button "Templates Header/Print layouts" [ref=e48] [cursor=pointer]:
+        - img [ref=e49]
+        - generic [ref=e52]:
+          - generic [ref=e53]: Templates
+          - generic [ref=e54]: Header/Print layouts
+      - button "Dynamic Forms Global form builder" [ref=e55] [cursor=pointer]:
+        - img [ref=e56]
+        - generic [ref=e59]:
+          - generic [ref=e60]: Dynamic Forms
+          - generic [ref=e61]: Global form builder
+      - button "Interactions Messages & requests" [ref=e62] [cursor=pointer]:
+        - img [ref=e63]
+        - generic [ref=e65]:
+          - generic [ref=e66]: Interactions
+          - generic [ref=e67]: Messages & requests
+    - button "Logout" [ref=e69] [cursor=pointer]:
+      - img [ref=e70]
+      - generic [ref=e73]: Logout
+  - generic [ref=e74]:
+    - banner [ref=e75]:
+      - generic [ref=e76]: Super Admin Console
+    - main [ref=e77]:
+      - generic [ref=e884]:
+        - generic [ref=e885]:
+          - heading "System Health" [level=1] [ref=e886]
+          - paragraph [ref=e887]: 4/4 services healthy
+        - generic [ref=e888]:
+          - generic [ref=e889]:
+            - img [ref=e891]
+            - heading "Super Admin API" [level=3] [ref=e895]
+            - paragraph [ref=e896]: Port 3001 · 27ms
+          - generic [ref=e897]:
+            - img [ref=e899]
+            - heading "Admin API" [level=3] [ref=e903]
+            - paragraph [ref=e904]: Port 3002 · 32ms
+          - generic [ref=e905]:
+            - img [ref=e907]
+            - heading "Staff API" [level=3] [ref=e911]
+            - paragraph [ref=e912]: Port 3003 · 28ms
+          - generic [ref=e913]:
+            - img [ref=e915]
+            - heading "Customer API" [level=3] [ref=e919]
+            - paragraph [ref=e920]: Port 3004 · 29ms
+        - generic [ref=e921]:
+          - button "API Endpoints" [ref=e922] [cursor=pointer]
+          - button "Error Logs" [ref=e923] [cursor=pointer]
+        - generic [ref=e924]:
+          - generic [ref=e925]:
+            - heading "Super Admin (3001)" [level=3] [ref=e926]
+            - generic [ref=e927]:
+              - generic [ref=e928]:
+                - generic [ref=e929]: POST
+                - generic [ref=e930]: /api/auth/login
+              - generic [ref=e932]:
+                - generic [ref=e933]: GET
+                - generic [ref=e934]: /api/organizations
+              - generic [ref=e936]:
+                - generic [ref=e937]: PUT
+                - generic [ref=e938]: /api/organizations/:id
+              - generic [ref=e940]:
+                - generic [ref=e941]: PATCH
+                - generic [ref=e942]: /api/organizations/:id/status
+              - generic [ref=e944]:
+                - generic [ref=e945]: GET
+                - generic [ref=e946]: /api/features/catalog
+          - generic [ref=e948]:
+            - heading "Admin (3002)" [level=3] [ref=e949]
+            - generic [ref=e950]:
+              - generic [ref=e951]:
+                - generic [ref=e952]: GET
+                - generic [ref=e953]: /api/patients
+              - generic [ref=e955]:
+                - generic [ref=e956]: POST
+                - generic [ref=e957]: /api/appointments
+              - generic [ref=e959]:
+                - generic [ref=e960]: GET
+                - generic [ref=e961]: /api/billing/invoices
+              - generic [ref=e963]:
+                - generic [ref=e964]: POST
+                - generic [ref=e965]: /api/lab/tests
+          - generic [ref=e967]:
+            - heading "Staff (3003)" [level=3] [ref=e968]
+            - generic [ref=e969]:
+              - generic [ref=e970]:
+                - generic [ref=e971]: GET
+                - generic [ref=e972]: /api/staff/dashboard
+              - generic [ref=e974]:
+                - generic [ref=e975]: POST
+                - generic [ref=e976]: /api/attendance/check-in
+              - generic [ref=e978]:
+                - generic [ref=e979]: GET
+                - generic [ref=e980]: /api/hr/leaves
+          - generic [ref=e982]:
+            - heading "Customer (3004)" [level=3] [ref=e983]
+            - generic [ref=e984]:
+              - generic [ref=e985]:
+                - generic [ref=e986]: POST
+                - generic [ref=e987]: /api/auth/send-otp
+              - generic [ref=e989]:
+                - generic [ref=e990]: GET
+                - generic [ref=e991]: /api/customer/profile
+              - generic [ref=e993]:
+                - generic [ref=e994]: GET
+                - generic [ref=e995]: /api/customer/reports

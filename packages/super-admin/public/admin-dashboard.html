@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en" class="dark">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin Dashboard — MHS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{background:#0A0E17;color:#F1F5F9;font-family:Inter,system-ui,sans-serif}</style>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{'bg-void':'#0A0E17','bg-deep':'#0F1420','glass-border':'rgba(255,255,255,0.06)','text-primary':'#F1F5F9','text-secondary':'#94A3B8','text-tertiary':'#64748B','text-link':'#60A5FA','primary':'#3B82F6','primary-hover':'#2563EB','success':'#10B981','error':'#EF4444','warning':'#F59E0B','glass-medium':'rgba(28,35,51,0.65)'}}}}</script>
+</head>
+<body class="bg-bg-void min-h-screen">
+<header class="h-14 bg-bg-deep/80 backdrop-blur-md border-b border-glass-border flex items-center px-6 gap-4">
+<h1 class="text-lg font-bold text-text-primary">Admin Panel</h1><span class="text-xs text-text-tertiary">Hospital Management</span>
+<div class="flex-1"></div>
+<button onclick="logout()" class="text-sm text-text-link">Sign Out</button>
+</header>
+<div class="flex">
+<aside class="w-56 bg-[rgba(21,27,40,0.55)] backdrop-blur-md border-r border-glass-border min-h-[calc(100vh-56px)] p-4 space-y-2">
+<button onclick="showTab('dashboard')" class="w-full text-left px-3 py-2 rounded-md text-sm text-text-secondary hover:text-text-primary hover:bg-white/5 transition-colors">📊 Dashboard</button>
+<button onclick="showTab('branches')" class="w-full text-left px-3 py-2 rounded-md text-sm text-text-secondary hover:text-text-primary hover:bg-white/5">🏥 Branches</button>
+<button onclick="showTab('users')" class="w-full text-left px-3 py-2 rounded-md text-sm text-text-secondary hover:text-text-primary hover:bg-white/5">👥 Users</button>
+<button onclick="showTab('roles')" class="w-full text-left px-3 py-2 rounded-md text-sm text-text-secondary hover:text-text-primary hover:bg-white/5">🔐 Roles</button>
+</aside>
+<main class="flex-1 p-6"><div id="content"></div></main></div>
+<script>
+const token=localStorage.getItem('admin_token');if(!token)location.href='/admin.html';
+const API='http://localhost:3002/api';
+const h={Authorization:`Bearer ${token}`};
+async function api(url){const r=await fetch(API+url,{headers:h});return r.json()}
+function logout(){localStorage.removeItem('admin_token');location.href='/admin.html'}
+function card(title,value,color){return`<div class="bg-glass-medium backdrop-blur-md border border-glass-border rounded-lg p-4"><p class="text-text-secondary text-xs mb-1">${title}</p><p class="text-2xl font-bold" style="color:${color}">${value}</p></div>`}
+async function showTab(tab){
+const c=document.getElementById('content');
+if(tab==='dashboard'){c.innerHTML=`<div class="grid grid-cols-4 gap-4 mb-6"><div class="bg-glass-medium border border-glass-border rounded-lg p-4"><p class="text-text-secondary text-xs">Branches</p><p class="text-2xl font-bold text-primary" id="branchCount">-</p></div><div class="bg-glass-medium border border-glass-border rounded-lg p-4"><p class="text-text-secondary text-xs">Total Users</p><p class="text-2xl font-bold text-success" id="userCount">-</p></div><div class="bg-glass-medium border border-glass-border rounded-lg p-4"><p class="text-text-secondary text-xs">Roles</p><p class="text-2xl font-bold text-warning" id="roleCount">-</p></div><div class="bg-glass-medium border border-glass-border rounded-lg p-4"><p class="text-text-secondary text-xs">Active Staff</p><p class="text-2xl font-bold text-accent" id="staffCount">-</p></div></div><p class="text-text-tertiary text-sm">Select a tab to manage branches, users, or roles.</p>`;try{const b=await api('/branches');document.getElementById('branchCount').textContent=b.data?.length||0}catch(e){}}
+if(tab==='branches'){try{const r=await api('/branches');const branches=r.data||[];c.innerHTML='<div class="flex justify-between mb-4"><h2 class="text-xl font-bold">Branches</h2><button onclick="alert(\'Create branch — coming soon\')" class="px-4 py-2 rounded-md bg-primary text-white text-sm">+ Add Branch</button></div>'+branches.map(b=>`<div class="bg-glass-medium border border-glass-border rounded-lg p-4 mb-3"><div class="flex justify-between"><div><h3 class="font-semibold">${b.name}</h3><p class="text-text-secondary text-sm">${b.code}</p></div></div></div>`).join('')||'<p class="text-text-tertiary">No branches yet</p>'}catch(e){c.innerHTML='<p class="text-error">Failed to load branches</p>'}}
+if(tab==='users'){try{const r=await api('/users');const users=r.data||[];c.innerHTML='<h2 class="text-xl font-bold mb-4">Users</h2>'+users.map(u=>`<div class="bg-glass-medium border border-glass-border rounded-lg p-3 mb-2 flex justify-between"><span>${u.firstName||'User'}</span><span class="text-text-secondary text-sm">${u.userType||'staff'}</span></div>`).join('')||'<p class="text-text-tertiary">No users yet</p>'}catch(e){c.innerHTML='<p class="text-error">Failed to load users</p>'}}
+if(tab==='roles'){try{const r=await api('/roles');const roles=r.data||[];c.innerHTML='<div class="flex justify-between mb-4"><h2 class="text-xl font-bold">Roles</h2><button onclick="alert(\'Create role — coming soon\')" class="px-4 py-2 rounded-md bg-primary text-white text-sm">+ Add Role</button></div>'+roles.map(r=>`<div class="bg-glass-medium border border-glass-border rounded-lg p-4 mb-3"><h3 class="font-semibold">${r.name}</h3><p class="text-text-secondary text-sm">${r.permissions?.length||0} permissions</p></div>`).join('')||'<p class="text-text-tertiary">No roles defined yet</p>'}catch(e){c.innerHTML='<p class="text-error">Failed to load roles</p>'}}
+}
+showTab('dashboard');
+</script>
+</body></html>

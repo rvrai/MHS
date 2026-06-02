@@ -1,0 +1,115 @@
+version: '3.8'
+
+services:
+  # === MongoDB (shared database for all panels) ===
+  mongodb:
+    image: mongo:7.0
+    container_name: mhs-mongodb
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    environment:
+      MONGO_INITDB_DATABASE: mhs
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # === Super Admin Panel (port 3001) ===
+  super-admin:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: mhs-super-admin
+    restart: unless-stopped
+    ports:
+      - '3001:3001'
+    environment:
+      - NODE_ENV=development
+      - MONGODB_URI=mongodb://mongodb:27017/mhs
+      - PORT_SUPER_ADMIN=3001
+      - JWT_SECRET=dev-jwt-secret-change-in-production
+      - JWT_REFRESH_SECRET=dev-refresh-secret-change-in-production
+      - MASTER_ENCRYPTION_KEY=dev-master-key-do-not-use-in-prod-64-chars-long-!!
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    command: npx tsx watch src/apps/super-admin/index.ts
+    volumes:
+      - ./server/src:/app/server/src
+
+  # === Admin Panel (port 3002) ===
+  admin:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: mhs-admin
+    restart: unless-stopped
+    ports:
+      - '3002:3002'
+    environment:
+      - NODE_ENV=development
+      - MONGODB_URI=mongodb://mongodb:27017/mhs
+      - PORT_ADMIN=3002
+      - JWT_SECRET=dev-jwt-secret-change-in-production
+      - MASTER_ENCRYPTION_KEY=dev-master-key-do-not-use-in-prod-64-chars-long-!!
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    command: npx tsx watch src/apps/admin/index.ts
+    volumes:
+      - ./server/src:/app/server/src
+
+  # === Staff Panel (port 3003) ===
+  staff:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: mhs-staff
+    restart: unless-stopped
+    ports:
+      - '3003:3003'
+    environment:
+      - NODE_ENV=development
+      - MONGODB_URI=mongodb://mongodb:27017/mhs
+      - PORT_STAFF=3003
+      - JWT_SECRET=dev-jwt-secret-change-in-production
+      - MASTER_ENCRYPTION_KEY=dev-master-key-do-not-use-in-prod-64-chars-long-!!
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    command: npx tsx watch src/apps/staff/index.ts
+    volumes:
+      - ./server/src:/app/server/src
+
+  # === Customer Panel (port 3004) ===
+  customer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: mhs-customer
+    restart: unless-stopped
+    ports:
+      - '3004:3004'
+    environment:
+      - NODE_ENV=development
+      - MONGODB_URI=mongodb://mongodb:27017/mhs
+      - PORT_CUSTOMER=3004
+      - JWT_SECRET=dev-jwt-secret-change-in-production
+      - MASTER_ENCRYPTION_KEY=dev-master-key-do-not-use-in-prod-64-chars-long-!!
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    command: npx tsx watch src/apps/customer/index.ts
+    volumes:
+      - ./server/src:/app/server/src
+
+volumes:
+  mongodb_data:
