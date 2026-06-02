@@ -29,9 +29,14 @@ function RevenueChart({ mrr }: { mrr: number }) {
   );
 }
 
+interface ActivityItem {
+  key: string; action: string; detail: string; time: string;
+}
+
 export default function DashboardPage() {
   const navigate = useNavigate();
   const [stats, setStats] = useState({ orgs: 0, active: 0, mrr: 0, totalOrgs: 0 });
+  const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -49,6 +54,28 @@ export default function DashboardPage() {
           mrr: billing.mrr || 0,
           totalOrgs: billing.totalOrgs || orgs.length,
         });
+
+        // Recent Activity — derive from real org data
+        const items: ActivityItem[] = [];
+        const sorted = [...orgs].sort((a: any, b: any) =>
+          new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime()
+        );
+        for (const o of sorted.slice(0, 4)) {
+          const statusLabel = o.status === 'onboarded' ? 'activated' : o.status === 'lead' ? 'registered' : o.status;
+          items.push({
+            key: o._id,
+            action: `Organization ${statusLabel}`,
+            detail: `${o.name} (${o.code})`,
+            time: new Date(o.updatedAt || o.createdAt).toLocaleDateString(),
+          });
+        }
+        if (items.length > 0) {
+          setActivities(items);
+        } else {
+          setActivities([
+            { key: 'no-data', action: 'No activity yet', detail: 'Organizations will appear here', time: '' },
+          ]);
+        }
       } catch {}
       finally { setLoading(false); }
     })();
@@ -100,11 +127,15 @@ export default function DashboardPage() {
         <div className="glass-light rounded-xl p-5 border border-glass-border">
           <h2 className="text-white font-semibold mb-4 flex items-center gap-2"><Activity className="w-4 h-4 text-green-400" />Recent Activity</h2>
           <div className="space-y-3">
-            {[1,2,3,4].map(i => (
-              <div key={i} className="flex items-center gap-3 text-sm">
+            {activities.length === 0 && (
+              <div className="text-gray-500 text-sm">Loading activities...</div>
+            )}
+            {activities.map(a => (
+              <div key={a.key} className="flex items-center gap-3 text-sm">
                 <div className="w-2 h-2 rounded-full bg-green-400" />
-                <span className="text-gray-300">Organization status updated</span>
-                <span className="text-gray-500 text-xs ml-auto">Just now</span>
+                <span className="text-gray-300">{a.action}</span>
+                <span className="text-gray-500 text-xs truncate max-w-[120px]">{a.detail}</span>
+                <span className="text-gray-500 text-xs ml-auto">{a.time}</span>
               </div>
             ))}
           </div>

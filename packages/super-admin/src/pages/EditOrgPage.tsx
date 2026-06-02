@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import apiClient from '../api/client';
 import { useAuthStore } from '../store/auth';
@@ -51,6 +51,7 @@ export default function EditOrgPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   // Form state
   const [name, setName] = useState('');
@@ -70,6 +71,9 @@ export default function EditOrgPage() {
   const [dateFormat, setDateFormat] = useState('DD/MM/YYYY');
   const [currency, setCurrency] = useState('INR');
   const [language, setLanguage] = useState('en');
+
+  const logoFileRef = useRef<HTMLInputElement>(null);
+  const faviconFileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!token) { navigate('/login'); return; }
@@ -103,6 +107,27 @@ export default function EditOrgPage() {
       setError(err.response?.data?.error?.message || 'Failed to load organization');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleFileUpload = async (file: File, type: 'logo' | 'favicon') => {
+    setUploadError(null);
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('orgCode', org?.code || 'ORG');
+    fd.append('type', type);
+    try {
+      const res = await apiClient.post('/upload/organization-image', fd);
+      if (res.data?.data?.url) {
+        const url = res.data.data.url;
+        if (type === 'logo') { setLogo(url); setLogoPreview(url); }
+        else { setFavicon(url); setFaviconPreview(url); }
+      } else {
+        setUploadError(`Failed to upload ${type}. Server did not return a URL.`);
+      }
+    } catch (err: any) {
+      const msg = err.response?.data?.error?.message || `Failed to upload ${type}. Check that the upload endpoint is running.`;
+      setUploadError(msg);
     }
   };
 
@@ -207,6 +232,11 @@ export default function EditOrgPage() {
             {error}
           </div>
         )}
+        {uploadError && (
+          <div className="bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 text-sm rounded-md px-4 py-3 mb-4">
+            {uploadError}
+          </div>
+        )}
         {saveSuccess && (
           <div className="bg-green-500/10 border border-green-500/20 text-green-400 text-sm rounded-md px-4 py-3 mb-4">
             Organization updated successfully!
@@ -268,54 +298,44 @@ export default function EditOrgPage() {
             <h2 className="text-lg font-semibold text-text-primary mb-4">Branding</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-text-secondary mb-1.5">Logo (Upload or URL)</label>
+                <label className="block text-sm text-text-secondary mb-1.5">Logo</label>
                 <div className="flex gap-2 mb-2">
-                  <button type="button" onClick={() => document.getElementById('edit-logo-file')?.click()}
+                  <button type="button" onClick={() => logoFileRef.current?.click()}
                     className="flex items-center gap-2 px-4 py-2 border border-glass-border rounded-lg text-gray-300 hover:text-white text-sm">
-                    <Upload className="w-4 h-4" />Choose Logo
+                    <Upload className="w-4 h-4" />Choose File
                   </button>
-                  <input id="edit-logo-file" type="file" accept="image/*" className="hidden"
-                    onChange={async (e) => {
+                  <input ref={logoFileRef} type="file" accept="image/*" className="hidden"
+                    onChange={(e) => {
                       const file = e.target.files?.[0];
                       if (!file) return;
-                      const fd = new FormData();
-                      fd.append('file', file);
-                      fd.append('orgCode', org?.code || 'ORG');
-                      fd.append('type', 'logo');
-                      try {
-                        const res = await apiClient.post('/upload/organization-image', fd);
-                        if (res.data.success) { const url = res.data.data.url; setLogo(url); setLogoPreview(url); }
-                      } catch { /* silently fail */ }
+                      setLogoPreview(URL.createObjectURL(file));
+                      handleFileUpload(file, 'logo');
                     }} />
                   {(logoPreview || logo) && <img src={logoPreview || logo || ''} alt="Logo preview" className="h-10 w-auto rounded" />}
                 </div>
                 <ThemeInput type="url" value={logo}
                   onChange={e => { setLogo(e.target.value); setLogoPreview(e.target.value); }} placeholder="https://example.com/logo.png" />
+                <p className="text-xs text-text-tertiary mt-1">Upload a file or paste a URL</p>
               </div>
               <div>
-                <label className="block text-sm text-text-secondary mb-1.5">Favicon (Upload or URL)</label>
+                <label className="block text-sm text-text-secondary mb-1.5">Favicon</label>
                 <div className="flex gap-2 mb-2">
-                  <button type="button" onClick={() => document.getElementById('edit-favicon-file')?.click()}
+                  <button type="button" onClick={() => faviconFileRef.current?.click()}
                     className="flex items-center gap-2 px-4 py-2 border border-glass-border rounded-lg text-gray-300 hover:text-white text-sm">
-                    <Image className="w-4 h-4" />Choose Favicon
+                    <Image className="w-4 h-4" />Choose File
                   </button>
-                  <input id="edit-favicon-file" type="file" accept="image/*" className="hidden"
-                    onChange={async (e) => {
+                  <input ref={faviconFileRef} type="file" accept="image/*" className="hidden"
+                    onChange={(e) => {
                       const file = e.target.files?.[0];
                       if (!file) return;
-                      const fd = new FormData();
-                      fd.append('file', file);
-                      fd.append('orgCode', org?.code || 'ORG');
-                      fd.append('type', 'favicon');
-                      try {
-                        const res = await apiClient.post('/upload/organization-image', fd);
-                        if (res.data.success) { const url = res.data.data.url; setFavicon(url); setFaviconPreview(url); }
-                      } catch { /* silently fail */ }
+                      setFaviconPreview(URL.createObjectURL(file));
+                      handleFileUpload(file, 'favicon');
                     }} />
                   {(faviconPreview || favicon) && <img src={faviconPreview || favicon || ''} alt="Favicon preview" className="h-6 w-6 rounded" />}
                 </div>
                 <ThemeInput type="url" value={favicon}
                   onChange={e => { setFavicon(e.target.value); setFaviconPreview(e.target.value); }} placeholder="https://example.com/favicon.ico" />
+                <p className="text-xs text-text-tertiary mt-1">Upload a file or paste a URL</p>
               </div>
               <div>
                 <label className="block text-sm text-text-secondary mb-1.5">Primary Color</label>
