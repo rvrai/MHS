@@ -1,6 +1,6 @@
 # 🏥 MHS2 — Agent Assignments & Issue Resolution Workflow
 
-> **Date:** 2026-06-02  
+> **Date:** 2026-06-04  
 > **Total Agents:** 10 (4 QA + 5 Senior Devs + 1 Team Lead)
 
 ---
@@ -15,42 +15,42 @@
 
 ## 🛠️ Senior Developers (5)
 
-| Agent ID | Name | Assigned Issues (Batch #4) | Expertise |
+| Agent ID | Name | Assigned Issues (Batch #5) | Expertise |
 |----------|------|-----------------------------|-----------|
 | `SD-01` | **Kavya** | Standby / Code Review Support | Backend, MongoDB, Node.js, Dashboard APIs |
-| `SD-02` | **Rohan** | Issue #20 — Direct Login Admin Blank Page & Issue #21 — Direct Login Staff/Customer Blank Page | Frontend Routing, React Router, Auth, JWT, Panel Integration |
-| `SD-03` | **Deepika** | Issue #22 — Password Eye Toggle Not Working | Fullstack, React Forms, UI Components, Security |
+| `SD-02` | **Rohan** | Issue #25 — Direct Login Admin (JWT) & Issue #26 — Direct Login Staff/Customer (JWT) | Frontend Routing, React Router, Auth, JWT, Panel Integration |
+| `SD-03` | **Deepika** | Standby / Code Review Support | Fullstack, React Forms, UI Components, Security |
 | `SD-04` | **Vikram** | Standby / Code Review Support | Backend, Database Queries, Charts/Aggregation |
-| `SD-05` | **Ananya** | Issue #23 — Label : Icon Spacing & Issue #24 — File Upload Validation Fix | Fullstack, DevOps, CSS/UI, File Upload/Multipart |
+| `SD-05` | **Ananya** | Issue #27 — Local File Upload Logo/Favicon (Multipart + URL Separation) | Fullstack, DevOps, File Upload/Multipart, Server Storage |
 
 ### Previous Batches (Completed ✅)
 
 | Agent ID | Name | Completed Issues (All Batches) |
 |----------|------|-------------------------------|
-| `SD-01` | **Kavya** | #1 Audit Log, #7 Recent Activity, #14 Recent Activity |
-| `SD-02` | **Rohan** | #2 Impersonation Redirect, #9 & #10 Direct Login, #16 & #17 Direct Login |
-| `SD-03` | **Deepika** | #3 Feature Toggles, #11 Password Encrypted, #18 Password Eye |
-| `SD-04` | **Vikram** | #4 Template Duplicates, #8 Revenue Trend, #15 Revenue Trend |
-| `SD-05` | **Ananya** | #5 Favicon 404, #6 Revenue Placeholder, #12 File Upload, #13 Label Spacing, #19 File Upload |
+| `SD-01` | **Kavya** | #1, #7, #14 |
+| `SD-02` | **Rohan** | #2, #9, #10, #16, #17, #20, #21 |
+| `SD-03` | **Deepika** | #3, #11, #18, #22 |
+| `SD-04` | **Vikram** | #4, #8, #15 |
+| `SD-05` | **Ananya** | #5, #6, #12, #13, #19, #23, #24 |
 
 ---
 
 ## 🧪 QA Engineers (4)
 
-| Agent ID | Name | Assigned To Verify (Batch #4) | Specialty |
+| Agent ID | Name | Assigned To Verify (Batch #5) | Specialty |
 |----------|------|-------------------------------|-----------|
-| `QA-01` | **Priya** | Issue #24 (Ananya) | Backend/API Testing, File Upload Validation |
-| `QA-02` | **Arun** | Issue #20 & #21 (Rohan) | Frontend Testing, Auth Flows, Cross-Panel Browser Automation |
-| `QA-03` | **Meera** | Issue #22 (Deepika) & Issue #23 (Ananya) | UI/Integration Testing, Component Validation |
+| `QA-01` | **Priya** | Issue #27 (Ananya) | Backend/API Testing, File Upload Validation, Multipart |
+| `QA-02` | **Arun** | Issue #25 & #26 (Rohan) | Frontend Testing, Auth Flows, JWT Validation, Cross-Panel Testing |
+| `QA-03` | **Meera** | Standby / Regression Testing | UI/Integration Testing, Component Validation |
 | `QA-04` | **Sanjay** | Standby / Regression Testing | Regression Testing, Data/Chart Validation |
 
 ### Previous Batches (Completed ✅)
 
 | Agent ID | Name | Verified Issues (All Batches) |
 |----------|------|------------------------------|
-| `QA-01` | **Priya** | #1, #7, #12, #14, #19 |
-| `QA-02` | **Arun** | #2, #9, #10, #16, #17 |
-| `QA-03` | **Meera** | #3, #11, #13, #18 |
+| `QA-01` | **Priya** | #1, #7, #12, #14, #19, #24 |
+| `QA-02` | **Arun** | #2, #9, #10, #16, #17, #20, #21 |
+| `QA-03` | **Meera** | #3, #11, #13, #18, #22, #23 |
 | `QA-04` | **Sanjay** | #4, #5, #6, #8, #15 |
 
 ---
@@ -78,39 +78,44 @@
 
 ---
 
-## 📋 Issue Tracking Board — Batch #4 (Active)
+## 📋 Issue Tracking Board — Batch #5 (Active)
 
 | Issue | Severity | Assigned Dev | Assigned QA | Status |
 |-------|----------|--------------|-------------|--------|
-| #20 — Direct Login Admin → Blank Page | 🔴 HIGH | Rohan (SD-02) | Arun (QA-02) | 🔧 In Progress |
-| #21 — Direct Login Staff/Customer → Blank Page | 🔴 HIGH | Rohan (SD-02) | Arun (QA-02) | 🔧 In Progress |
-| #22 — Password Eye Toggle Not Working | 🟡 MEDIUM | Deepika (SD-03) | Meera (QA-03) | 🔧 In Progress |
-| #23 — Space Between Label : Icon | 🟢 LOW | Ananya (SD-05) | Meera (QA-03) | 🔧 In Progress |
-| #24 — File Upload Validation Fix | 🔴 HIGH | Ananya (SD-05) | Priya (QA-01) | 🔧 In Progress |
+| #25 — Direct Login Admin → Blank Page (JWT-based) | 🔴 HIGH | Rohan (SD-02) | Arun (QA-02) | 🔧 In Progress |
+| #26 — Direct Login Staff/Customer → Blank Page (JWT-based) | 🔴 HIGH | Rohan (SD-02) | Arun (QA-02) | 🔧 In Progress |
+| #27 — Local File Upload Logo/Favicon (Multipart + URL Separation) | 🔴 HIGH | Ananya (SD-05) | Priya (QA-01) | 🔧 In Progress |
 
 ### 📋 All Previous Batches — Completed ✅
 
-| # | Issue | Severity | Dev | QA | Status |
-|---|-------|----------|-----|-----|--------|
-| 1 | Audit Log Duplicate Key | 🔴 HIGH | Kavya | Priya | ✅ RecentFix.md |
-| 2 | Impersonation Redirect Blank Page | 🔴 HIGH | Rohan | Arun | ✅ RecentFix.md |
-| 3 | Feature/Module Assignment Missing | 🟡 MEDIUM | Deepika | Meera | ✅ RecentFix.md |
-| 4 | Template List Duplicates | 🟢 LOW | Vikram | Sanjay | ✅ RecentFix.md |
-| 5 | Favicon 404 | ⚪ TRIVIAL | Ananya | Sanjay | ✅ RecentFix.md |
-| 6 | Revenue Chart Placeholder | ⚪ LOW | Ananya | Sanjay | ✅ RecentFix.md |
-| 7 | Recent Activity Dummy Data | 🟡 MEDIUM | Kavya | Priya | ✅ RecentFix.md |
-| 8 | Revenue Trend Dummy Data | 🟡 MEDIUM | Vikram | Sanjay | ✅ RecentFix.md |
-| 9 | Direct Login Admin Broken | 🔴 HIGH | Rohan | Arun | ✅ RecentFix.md |
-| 10 | Direct Login Staff/Customer Broken | 🔴 HIGH | Rohan | Arun | ✅ RecentFix.md |
-| 11 | Password Encrypted Display | 🟡 MEDIUM | Deepika | Meera | ✅ RecentFix.md |
-| 12 | File Upload Broken | 🔴 HIGH | Ananya | Priya | ✅ RecentFix.md |
-| 13 | Label-Value Spacing | 🟢 LOW | Ananya | Meera | ✅ RecentFix.md |
-| 14 | Recent Activity Dummy | 🟡 MEDIUM | Kavya | Priya | ✅ RecentFix.md |
-| 15 | Revenue Trend Dummy | 🟡 MEDIUM | Vikram | Sanjay | ✅ RecentFix.md |
-| 16 | Direct Login Admin | 🔴 HIGH | Rohan | Arun | ✅ RecentFix.md |
-| 17 | Direct Login Staff/Customer | 🔴 HIGH | Rohan | Arun | ✅ RecentFix.md |
-| 18 | Password Eye Button | 🟡 MEDIUM | Deepika | Meera | ✅ RecentFix.md |
-| 19 | File Upload Logo/Favicon | 🔴 HIGH | Ananya | Priya | ✅ RecentFix.md |
+| # | Issue | Batch | Severity | Dev | QA |
+|---|-------|-------|----------|-----|-----|
+| 1 | Audit Log Duplicate Key | #1 | 🔴 HIGH | Kavya | Priya |
+| 2 | Impersonation Redirect Blank Page | #1 | 🔴 HIGH | Rohan | Arun |
+| 3 | Feature/Module Assignment Missing | #1 | 🟡 MED | Deepika | Meera |
+| 4 | Template List Duplicates | #1 | 🟢 LOW | Vikram | Sanjay |
+| 5 | Favicon 404 | #1 | ⚪ TRI | Ananya | Sanjay |
+| 6 | Revenue Chart Placeholder | #1 | ⚪ LOW | Ananya | Sanjay |
+| 7 | Recent Activity Dummy Data | #2 | 🟡 MED | Kavya | Priya |
+| 8 | Revenue Trend Dummy Data | #2 | 🟡 MED | Vikram | Sanjay |
+| 9 | Direct Login Admin Broken | #2 | 🔴 HIGH | Rohan | Arun |
+| 10 | Direct Login Staff/Customer Broken | #2 | 🔴 HIGH | Rohan | Arun |
+| 11 | Password Encrypted Display | #2 | 🟡 MED | Deepika | Meera |
+| 12 | File Upload Broken | #2 | 🔴 HIGH | Ananya | Priya |
+| 13 | Label-Value Spacing | #3 | 🟢 LOW | Ananya | Meera |
+| 14 | Recent Activity Dummy | #3 | 🟡 MED | Kavya | Priya |
+| 15 | Revenue Trend Dummy | #3 | 🟡 MED | Vikram | Sanjay |
+| 16 | Direct Login Admin | #3 | 🔴 HIGH | Rohan | Arun |
+| 17 | Direct Login Staff/Customer | #3 | 🔴 HIGH | Rohan | Arun |
+| 18 | Password Eye Button | #3 | 🟡 MED | Deepika | Meera |
+| 19 | File Upload Logo/Favicon | #3 | 🔴 HIGH | Ananya | Priya |
+| 20 | Direct Login Admin Blank Page | #4 | 🔴 HIGH | Rohan | Arun |
+| 21 | Direct Login Staff/Customer Blank Page | #4 | 🔴 HIGH | Rohan | Arun |
+| 22 | Password Eye Toggle Not Working | #4 | 🟡 MED | Deepika | Meera |
+| 23 | Space Between Label : Icon | #4 | 🟢 LOW | Ananya | Meera |
+| 24 | File Upload Validation Fix | #4 | 🔴 HIGH | Ananya | Priya |
+
+**All 24 previous issues → ✅ `RecentFix.md`**
 
 ---
 
