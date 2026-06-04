@@ -89,7 +89,7 @@ export default function CreateOrgPage() {
     const finalCode = form.code.toUpperCase() || generateCode(form.name);
 
     try {
-      // Upload images first if selected
+      // Upload images first if selected, else use URL from input field
       let logoUrl = ''; let faviconUrl = '';
       if (logoFile) {
         try {
@@ -99,6 +99,8 @@ export default function CreateOrgPage() {
           setLoading(false);
           return;
         }
+      } else if (logoPreview && !logoPreview.startsWith('blob:')) {
+        logoUrl = logoPreview;
       }
       if (faviconFile) {
         try {
@@ -108,6 +110,8 @@ export default function CreateOrgPage() {
           setLoading(false);
           return;
         }
+      } else if (faviconPreview && !faviconPreview.startsWith('blob:')) {
+        faviconUrl = faviconPreview;
       }
 
       await apiClient.post('/organizations', {
