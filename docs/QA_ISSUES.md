@@ -5,147 +5,91 @@
 
 ---
 
-## 🔴 Active Issues — Super Admin Panel (Batch #5)
+## 🔴 Active Issues — Super Admin Panel (Batch #6)
 
 ---
 
-## Issue #25: 🐛 HIGH — Direct Login From Organisation List & Organisation Details for Admin Opens Blank Page
-
-| Field | Value |
-|-------|-------|
-| **Severity** | 🔴 HIGH |
-| **Affected Panel** | Super Admin → Admin Panel |
-| **Affected Feature** | Organisation Management — Direct Admin Login |
-| **Status** | 🐛 To be Fixed |
-| **Assigned To** | Rohan (SD-02) |
-| **QA Verifier** | Arun (QA-02) |
-
-### Description
-
-When Super Admin clicks the direct login button for an Admin user from either:
-1. The **Organisation List** page (action button per org)
-2. The **Organisation Details** page (Direct Login button)
-
-The browser opens the Admin Panel but renders a **completely blank white page**. The current flow is not generating or handling the authentication token correctly.
-
-### Technical Fix Specification
-
-Instead of creating a normal session, the direct login flow should:
-
-1. **Generate a JWT token** for the target Organisation's admin/owner user
-2. The JWT must include:
-   - `sub`: The admin user's ID
-   - `orgId`: The organisation's ID
-   - `userType`: `"owner"` or `"admin"`
-   - `aud`: `"admin"` (targeting the Admin Panel)
-   - `impersonatedBy`: `"super-admin"`
-   - Reasonable `iat` and `exp` claims
-   - A unique `jti` (JWT ID)
-3. The token should provide **temporary access** to the Admin Panel for the Super Admin (a given instance/session)
-4. Redirect to the Admin Panel with the token in the URL query string
-5. The Admin Panel must extract the token on load and authenticate the Super Admin into that organisation's context
-
-### Steps to Reproduce
-1. Log in as Super Admin
-2. Navigate to Organisation List OR open an Organisation's Details
-3. Click "Login as Admin" button
-4. Observe: Admin Panel opens at target port but displays blank white screen
-
----
-
-## Issue #26: 🐛 HIGH — Direct Login From Organisation Details for Staff and Customer Opens Blank Page
-
-| Field | Value |
-|-------|-------|
-| **Severity** | 🔴 HIGH |
-| **Affected Panel** | Super Admin → Staff Panel / Customer Panel |
-| **Affected Feature** | Organisation Details — Staff & Customer Direct Login |
-| **Status** | 🐛 To be Fixed |
-| **Assigned To** | Rohan (SD-02) |
-| **QA Verifier** | Arun (QA-02) |
-
-### Description
-
-From the **Organisation Details** page, clicking the direct login button for Staff or Customer users opens the respective panel but displays a **blank white page**. The impersonation flow is not correctly generating or routing the authentication token.
-
-### Technical Fix Specification
-
-Instead of creating a normal session, the direct login flow should:
-
-1. **Generate a JWT token** for the specific Staff or Customer user
-2. The JWT must include:
-   - `sub`: The staff/customer user's ID
-   - `orgId`: The organisation's ID
-   - `branchId`: The user's branch ID (if applicable)
-   - `userType`: `"staff"` or `"customer"` as appropriate
-   - `aud`: `"staff"` or `"customer"` (targeting the correct panel)
-   - `impersonatedBy`: `"super-admin"`
-   - Reasonable `iat` and `exp` claims
-   - A unique `jti` (JWT ID)
-3. The token should provide **temporary access** to the Staff or Customer Panel for the Super Admin (a given instance/session)
-4. Redirect to the correct panel URL with the token in the query string:
-   - Staff: `{staffPanelUrl}/dashboard?token={jwt}`
-   - Customer: `{customerPanelUrl}/dashboard?token={jwt}`
-5. Each panel must extract the token on load and authenticate the Super Admin into that user's context
-
-### Steps to Reproduce
-1. Log in as Super Admin
-2. Open an Organisation Details page
-3. Click "Login as Staff" or "Login as Customer"
-4. Observe: Target panel opens with blank white screen
-
----
-
-## Issue #27: 🐛 HIGH — Organisation Add & Edit: Local File Upload Not Working (Logo, Favicon)
+## Issue #28: 🐛 HIGH — Organisation Add & Edit: Local File Upload (Logo, Favicon) Refined Fix
 
 | Field | Value |
 |-------|-------|
 | **Severity** | 🔴 HIGH |
 | **Affected Panel** | Super Admin — Add & Edit Organisation |
-| **Affected Feature** | Organisation Form — Logo & Favicon Upload (Local File) |
+| **Affected Feature** | Organisation Form — Branding (Logo & Favicon Upload) |
 | **Status** | 🐛 To be Fixed |
 | **Assigned To** | Ananya (SD-05) |
 | **QA Verifier** | Priya (QA-01) |
 
 ### Description
 
-On both the **Add Organisation** and **Edit Organisation** forms, selecting a local file for Logo or Favicon via the file picker does not work correctly. The current implementation treats the file input as a URL text field, causing validation errors when a local file is selected. The fix needs to separate the URL and file upload concerns clearly.
+The Organisation Add/Edit forms need a refined file upload implementation for Logo and Favicon. The previous iteration had issues with the local file path leaking into the URL input field. This fix establishes a clean separation between URL-based and local-file-based upload methods.
 
 ### Technical Fix Specification
 
-**User Flow:**
+**Two Distinct Input Mechanisms:**
 
-There should be **two distinct input mechanisms** for Logo and Favicon:
+**1. URL Input Field** — For URL-based uploads:
+- An `<input type="url">` field where the user can paste an image URL
+- On submit, the URL is used directly to reference the image
+- This pathway works currently and must remain unchanged
 
-1. **URL Input Field** — An `<input type="url">` text field where the user can paste a URL to an image. On submit, this URL is used directly. _(This currently works and must remain untouched.)_
+**2. Choose File Button** — For local file uploads:
+- A `<input type="file">` button (accepts image types)
+- When a file is selected, the file information is stored in a **hidden input field** — NOT displayed in the URL input field
+- The URL input field must NOT be populated with the local file path
+- Only a **file preview thumbnail** with the filename is shown to the user (next to the Choose File button)
+- The local file path is never shown in any visible input field
 
-2. **Choose File Button** — A `<input type="file">` button that:
-   - Opens the native file picker for selecting a local image file
-   - After selection, displays the **file name/path next to a preview thumbnail** (NOT inside the URL text field)
-   - The file path should appear as informational text beside the preview, not in any editable field
+**Upload Flow:**
+1. User clicks "Choose File" and selects a local image
+2. File preview thumbnail appears next to the button with the filename displayed
+3. File reference is stored in a hidden field
+4. On form submission:
+   - If a local file was selected → use `multipart/form-data` to upload to the server endpoint
+   - Server saves the file to the designated source folder following the project's existing file structure
+   - Server returns a publicly accessible URL/link to the uploaded file
+   - This returned URL is stored as the organisation's Logo/Favicon value
+5. If a URL was pasted instead (no local file selected), submit the URL directly as before
 
-**Upload Implementation:**
-
-- On form submission, if a local file was selected:
-  - Use **`multipart/form-data`** to upload the file to a dedicated server endpoint
-  - The server should save the file to the designated source folder following the project's existing file structure conventions
-  - The server generates and returns a **publicly accessible URL/link** pointing to the uploaded file
-  - This returned URL is then stored in the organisation's Logo/Favicon field
-
-- If a URL was pasted (no local file selected), use the URL directly as before (no changes needed to this pathway)
-
-**File Preview:**
-
-- After selecting a local file, show a small thumbnail preview next to the Choose File button
-- Display the selected file name under or beside the preview
-- If a URL is typed/pasted, show a preview of that URL image as well
+**Key Rules:**
+- ❌ Do NOT populate the URL input field with a local file path (e.g., `C:\Users\...\logo.png`)
+- ❌ Do NOT display the local file path in any visible input
+- ✅ Store the File object reference in a hidden field
+- ✅ Show only the file preview thumbnail and filename adjacent to the Choose File button
+- ✅ Upload via multipart/form-data, not as a URL string
+- ✅ URL input pathway remains untouched and fully functional
 
 ### Steps to Reproduce
 1. Log in as Super Admin
 2. Go to Add Organisation or Edit Organisation
-3. In the Branding section, click "Choose File" for Logo or Favicon
-4. Select a local image file (PNG, JPG, etc.)
-5. Observe: File path does not appear properly, or validation error occurs on submit
-6. Submit the form
-7. Observe: Form rejects with "expected URL" or similar validation error
+3. Click "Choose File" for Logo or Favicon
+4. Select a local image file
+5. Observe: URL input field should remain empty/unaffected
+6. Observe: A preview thumbnail + filename should appear next to the Choose File button
+7. Submit the form — the file should upload via multipart and return a valid URL
 
+---
+
+## 📋 Issue Summary — Batch #6
+
+| # | Issue | Severity | Assigned Dev | QA Verifier | Status |
+|---|-------|----------|--------------|-------------|--------|
+| 28 | Local File Upload (Logo, Favicon) Refined — Hidden Field + Preview | 🔴 HIGH | Ananya (SD-05) | Priya (QA-01) | 🔧 In Progress |
+
+---
+
+## ✅ Previously Resolved — Batches #1 through #5
+
+All issues from Batches #1 through #5 have been resolved and moved to `RecentFix.md`.
+
+| Batch | Issues | Status |
+|-------|--------|--------|
+| #1 | #1–#6 (Audit Log, Redirect, Feature Toggles, Templates, Favicon, Chart) | ✅ RecentFix.md |
+| #2 | #7–#12 (Recent Activity, Revenue Trend, Direct Login, Password, File Upload) | ✅ RecentFix.md |
+| #3 | #13–#19 (Label Spacing, Activity, Revenue, Login, Password Eye, File Upload) | ✅ RecentFix.md |
+| #4 | #20–#24 (Direct Login Blank, Eye Toggle, Label:Icon, File Validation) | ✅ RecentFix.md |
+| #5 | #25–#27 (Direct Login JWT, File Upload Multipart) | ✅ RecentFix.md |
+
+---
+
+> **1 active issue | Super Admin Panel — Batch #6**

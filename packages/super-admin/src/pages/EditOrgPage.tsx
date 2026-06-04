@@ -310,6 +310,7 @@ export default function EditOrgPage() {
                       handleFileUpload(file, 'logo');
                     }} />
                   {(logoPreview || logo) && <img src={logoPreview || logo || ''} alt="Logo preview" className="h-10 w-auto rounded" />}
+                  {uploadError && <span className="text-xs text-yellow-400 truncate max-w-[120px]">{uploadError}</span>}
                 </div>
                 <div className="flex gap-2 items-center">
                   <ThemeInput type="url" value={logo}

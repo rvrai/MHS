@@ -200,31 +200,35 @@ export default function CreateOrgPage() {
           <div className="bg-glass-medium border border-glass-border rounded-xl p-6">
             <h2 className="text-lg font-semibold text-text-primary mb-4">Branding</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm text-text-secondary mb-1.5">Logo (Upload or URL)</label>
-                <div className="flex gap-2">
+                <div>
+                <label className="block text-sm text-text-secondary mb-1.5">Logo (URL or Upload)</label>
+                <ThemeInput type="url" value={logoPreview && !logoFile ? logoPreview : ''}
+                  onChange={e => setLogoPreview(e.target.value)} placeholder="https://example.com/logo.png" />
+                <div className="flex gap-2 items-center mt-2">
                   <button type="button" onClick={() => logoInputRef.current?.click()}
                     className="flex items-center gap-2 px-4 py-2 border border-glass-border rounded-lg text-gray-300 hover:text-white text-sm">
-                    <Upload className="w-4 h-4" />Choose Logo
+                    <Upload className="w-4 h-4" />Choose File
                   </button>
                   <input ref={logoInputRef} type="file" accept="image/*" className="hidden"
                     onChange={e => handleFileChange('logo', e.target.files?.[0] || null)} />
-                  {logoPreview && <img src={logoPreview} alt="Logo preview" className="h-10 w-auto rounded" />}
+                  {logoFile && <img src={URL.createObjectURL(logoFile)} alt="Logo preview" className="h-10 w-auto rounded" />}
+                  {logoFile && <span className="text-xs text-text-tertiary truncate max-w-[120px]">{logoFile.name}</span>}
                 </div>
-                <p className="text-xs text-text-tertiary mt-1">Upload local file or leave blank to use URL</p>
               </div>
               <div>
-                <label className="block text-sm text-text-secondary mb-1.5">Favicon (Upload or URL)</label>
-                <div className="flex gap-2">
+                <label className="block text-sm text-text-secondary mb-1.5">Favicon (URL or Upload)</label>
+                <ThemeInput type="url" value={faviconPreview && !faviconFile ? faviconPreview : ''}
+                  onChange={e => setFaviconPreview(e.target.value)} placeholder="https://example.com/favicon.ico" />
+                <div className="flex gap-2 items-center mt-2">
                   <button type="button" onClick={() => faviconInputRef.current?.click()}
                     className="flex items-center gap-2 px-4 py-2 border border-glass-border rounded-lg text-gray-300 hover:text-white text-sm">
-                    <Image className="w-4 h-4" />Choose Favicon
+                    <Image className="w-4 h-4" />Choose File
                   </button>
                   <input ref={faviconInputRef} type="file" accept="image/*" className="hidden"
                     onChange={e => handleFileChange('favicon', e.target.files?.[0] || null)} />
-                  {faviconPreview && <img src={faviconPreview} alt="Favicon preview" className="h-6 w-6 rounded" />}
+                  {faviconFile && <img src={URL.createObjectURL(faviconFile)} alt="Favicon preview" className="h-6 w-6 rounded" />}
+                  {faviconFile && <span className="text-xs text-text-tertiary truncate max-w-[120px]">{faviconFile.name}</span>}
                 </div>
-                <p className="text-xs text-text-tertiary mt-1">Upload local file or leave blank to use URL</p>
               </div>
               <div>
                 <label className="block text-sm text-text-secondary mb-1.5">Primary Color</label>

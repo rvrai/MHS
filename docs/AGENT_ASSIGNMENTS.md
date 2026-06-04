@@ -15,32 +15,32 @@
 
 ## 🛠️ Senior Developers (5)
 
-| Agent ID | Name | Assigned Issues (Batch #5) | Expertise |
+| Agent ID | Name | Assigned Issues (Batch #6) | Expertise |
 |----------|------|-----------------------------|-----------|
 | `SD-01` | **Kavya** | Standby / Code Review Support | Backend, MongoDB, Node.js, Dashboard APIs |
-| `SD-02` | **Rohan** | Issue #25 — Direct Login Admin (JWT) & Issue #26 — Direct Login Staff/Customer (JWT) | Frontend Routing, React Router, Auth, JWT, Panel Integration |
+| `SD-02` | **Rohan** | Standby / Code Review Support | Frontend Routing, React Router, Auth, JWT, Panel Integration |
 | `SD-03` | **Deepika** | Standby / Code Review Support | Fullstack, React Forms, UI Components, Security |
 | `SD-04` | **Vikram** | Standby / Code Review Support | Backend, Database Queries, Charts/Aggregation |
-| `SD-05` | **Ananya** | Issue #27 — Local File Upload Logo/Favicon (Multipart + URL Separation) | Fullstack, DevOps, File Upload/Multipart, Server Storage |
+| `SD-05` | **Ananya** | Issue #28 — Local File Upload (Logo, Favicon) Refined Fix: Hidden Field + Preview + Multipart | Fullstack, DevOps, File Upload/Multipart, Server Storage, Form Handling |
 
 ### Previous Batches (Completed ✅)
 
 | Agent ID | Name | Completed Issues (All Batches) |
 |----------|------|-------------------------------|
 | `SD-01` | **Kavya** | #1, #7, #14 |
-| `SD-02` | **Rohan** | #2, #9, #10, #16, #17, #20, #21 |
+| `SD-02` | **Rohan** | #2, #9, #10, #16, #17, #20, #21, #25, #26 |
 | `SD-03` | **Deepika** | #3, #11, #18, #22 |
 | `SD-04` | **Vikram** | #4, #8, #15 |
-| `SD-05` | **Ananya** | #5, #6, #12, #13, #19, #23, #24 |
+| `SD-05` | **Ananya** | #5, #6, #12, #13, #19, #23, #24, #27 |
 
 ---
 
 ## 🧪 QA Engineers (4)
 
-| Agent ID | Name | Assigned To Verify (Batch #5) | Specialty |
+| Agent ID | Name | Assigned To Verify (Batch #6) | Specialty |
 |----------|------|-------------------------------|-----------|
-| `QA-01` | **Priya** | Issue #27 (Ananya) | Backend/API Testing, File Upload Validation, Multipart |
-| `QA-02` | **Arun** | Issue #25 & #26 (Rohan) | Frontend Testing, Auth Flows, JWT Validation, Cross-Panel Testing |
+| `QA-01` | **Priya** | Issue #28 (Ananya) | Backend/API Testing, File Upload Validation, Multipart, Preview Verification |
+| `QA-02` | **Arun** | Standby / Regression Testing | Frontend Testing, Auth Flows, JWT Validation, Cross-Panel Testing |
 | `QA-03` | **Meera** | Standby / Regression Testing | UI/Integration Testing, Component Validation |
 | `QA-04` | **Sanjay** | Standby / Regression Testing | Regression Testing, Data/Chart Validation |
 
@@ -48,8 +48,8 @@
 
 | Agent ID | Name | Verified Issues (All Batches) |
 |----------|------|------------------------------|
-| `QA-01` | **Priya** | #1, #7, #12, #14, #19, #24 |
-| `QA-02` | **Arun** | #2, #9, #10, #16, #17, #20, #21 |
+| `QA-01` | **Priya** | #1, #7, #12, #14, #19, #24, #27 |
+| `QA-02` | **Arun** | #2, #9, #10, #16, #17, #20, #21, #25, #26 |
 | `QA-03` | **Meera** | #3, #11, #13, #18, #22, #23 |
 | `QA-04` | **Sanjay** | #4, #5, #6, #8, #15 |
 
@@ -78,13 +78,11 @@
 
 ---
 
-## 📋 Issue Tracking Board — Batch #5 (Active)
+## 📋 Issue Tracking Board — Batch #6 (Active)
 
 | Issue | Severity | Assigned Dev | Assigned QA | Status |
 |-------|----------|--------------|-------------|--------|
-| #25 — Direct Login Admin → Blank Page (JWT-based) | 🔴 HIGH | Rohan (SD-02) | Arun (QA-02) | 🔧 In Progress |
-| #26 — Direct Login Staff/Customer → Blank Page (JWT-based) | 🔴 HIGH | Rohan (SD-02) | Arun (QA-02) | 🔧 In Progress |
-| #27 — Local File Upload Logo/Favicon (Multipart + URL Separation) | 🔴 HIGH | Ananya (SD-05) | Priya (QA-01) | 🔧 In Progress |
+| #28 — Local File Upload Refined (Hidden Field + Preview + Multipart) | 🔴 HIGH | Ananya (SD-05) | Priya (QA-01) | 🔧 In Progress |
 
 ### 📋 All Previous Batches — Completed ✅
 
@@ -114,8 +112,11 @@
 | 22 | Password Eye Toggle Not Working | #4 | 🟡 MED | Deepika | Meera |
 | 23 | Space Between Label : Icon | #4 | 🟢 LOW | Ananya | Meera |
 | 24 | File Upload Validation Fix | #4 | 🔴 HIGH | Ananya | Priya |
+| 25 | Direct Login Admin (JWT) | #5 | 🔴 HIGH | Rohan | Arun |
+| 26 | Direct Login Staff/Customer (JWT) | #5 | 🔴 HIGH | Rohan | Arun |
+| 27 | File Upload Multipart | #5 | 🔴 HIGH | Ananya | Priya |
 
-**All 24 previous issues → ✅ `RecentFix.md`**
+**All 27 previous issues → ✅ `RecentFix.md`**
 
 ---
 
