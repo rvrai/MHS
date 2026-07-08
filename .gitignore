@@ -2,21 +2,29 @@
 node_modules/
 .pnp
 .pnp.js
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-store/
 
 # Build
 dist/
 build/
 .next/
 out/
+.nuxt/
+.vercel/
+.netlify/
 
 # Environment
 .env
-.env.local
-.env.production
+.env.*
+!.env.example
 
 # IDE
-.vscode/settings.json
+.vscode/
 .idea/
+*.iml
 *.swp
 *.swo
 
@@ -25,14 +33,56 @@ out/
 Thumbs.db
 
 # Logs
+logs/
 *.log
 npm-debug.log*
+
+# Cache
+.cache/
+.parcel-cache/
+.eslintcache
+.vite/
 
 # Test
 coverage/
 .nyc_output/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+reports/
+
+# Turbo
+.turbo/
 
 # Misc
 *.tgz
-.cache/
-.turbo/
+tmp/
+temp/
+
+# Docker
+docker-data/
+
+# Terraform
+.terraform/
+
+# Firebase
+.firebase/
+
+# Sentry
+.sentryclirc
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Secrets
+secrets/
+keys/
+*.pem
+*.key
+
+# AI / Agent / Memory Folders (keep in repo)
+# .agents/ .context/ .memory/ .prompts/ .rules/ .train/ are tracked
