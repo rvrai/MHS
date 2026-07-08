@@ -31,6 +31,7 @@ export default function LoginPage() {
               onChange={(e) => setUserId(e.target.value)}
               className="w-full h-10 px-3 rounded-md bg-bg-deep/60 border border-glass-border text-text-primary placeholder:text-text-tertiary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               required
+              autoComplete="username"
             />
           </div>
 
@@ -42,6 +43,7 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               className="w-full h-10 px-3 rounded-md bg-bg-deep/60 border border-glass-border text-text-primary placeholder:text-text-tertiary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               required
+              autoComplete="current-password"
             />
           </div>
 

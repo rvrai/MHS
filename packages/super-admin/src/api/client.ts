@@ -13,10 +13,23 @@ const apiClient = axios.create({
 
 // Inject JWT token from store
 apiClient.interceptors.request.use((config) => {
+  if (config.url?.includes('/auth/')) return config;
+
   const token = localStorage.getItem('sa_token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  if (!token) {
+    return new Promise<typeof config>((resolve) => {
+      const check = setInterval(() => {
+        const t = localStorage.getItem('sa_token');
+        if (t) {
+          clearInterval(check);
+          config.headers.Authorization = `Bearer ${t}`;
+          resolve(config);
+        }
+      }, 50);
+      setTimeout(() => { clearInterval(check); resolve(config); }, 5000);
+    });
   }
+  config.headers.Authorization = `Bearer ${token}`;
   // Don't set Content-Type for FormData — let browser set multipart boundary
   if (config.data instanceof FormData) {
     if (config.headers) {

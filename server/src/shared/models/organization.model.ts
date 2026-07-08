@@ -17,7 +17,6 @@ const organizationSchema = new Schema(
     code: {
       type: String,
       required: [true, 'Organization code is required'],
-      unique: true,
       uppercase: true,
       trim: true,
       minlength: 2,

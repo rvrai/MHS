@@ -17,10 +17,10 @@ export default function PayrollPage() {
   const [msg, setMsg] = useState('');
   const perPage = 20;
 
-  const fetchPayroll = useCallback(async()=>{try{setLoading(true);const res=await apiClient.get('/payroll',{params:{page,limit:perPage,month:month+1,year}});if(res.data.success){setRecords(res.data.data||[]);setTotal(res.data.meta?.total||0)}}catch{setError('Failed to load')}finally{setLoading(false)}},[page,month,year]);
+  const fetchPayroll = useCallback(async()=>{try{setLoading(true);const res=await apiClient.get('/hr/payroll',{params:{page,limit:perPage,month:month+1,year}});if(res.data.success){setRecords(res.data.data||[]);setTotal(res.data.meta?.total||0)}}catch{setError('Failed to load')}finally{setLoading(false)}},[page,month,year]);
   useEffect(()=>{fetchPayroll()},[fetchPayroll]);
 
-  const handleProcess = async()=>{if(!confirm(`Process payroll for ${new Date(year,month).toLocaleString('default',{month:'long',year:'numeric'})}?`))return;setProcessing(true);try{await apiClient.post('/payroll/process',{month:month+1,year});setMsg('Payroll processed!');setTimeout(()=>setMsg(''),3000);fetchPayroll()}catch{setError('Processing failed')}finally{setProcessing(false)}};
+  const handleProcess = async()=>{if(!confirm(`Process payroll for ${new Date(year,month).toLocaleString('default',{month:'long',year:'numeric'})}?`))return;setProcessing(true);try{await apiClient.post('/hr/payroll',{month:month+1,year});setMsg('Payroll processed!');setTimeout(()=>setMsg(''),3000);fetchPayroll()}catch{setError('Processing failed')}finally{setProcessing(false)}};
 
   const totalPayroll = records.reduce((s,r)=>s+r.netPay,0);
   const processedCount = records.filter(r=>r.status==='processed').length;

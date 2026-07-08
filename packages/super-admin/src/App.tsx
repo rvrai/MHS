@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import ErrorBoundary from './components/ErrorBoundary';
 import DrawerLayout from './components/layout/DrawerLayout';
 import LoginPage from './pages/LoginPage';
 import PortalSelector from './pages/PortalSelector';
@@ -18,6 +19,7 @@ import TemplateBuilder from './pages/TemplateBuilder';
 export default function App() {
   return (
     <BrowserRouter>
+      <ErrorBoundary>
       <Routes>
         <Route path="/portals" element={<PortalSelector />} />
         <Route path="/login" element={<LoginPage />} />
@@ -39,6 +41,7 @@ export default function App() {
           <Route path="/interactions" element={<InteractionsPage />} />
         </Route>
       </Routes>
+      </ErrorBoundary>
     </BrowserRouter>
   );
 }

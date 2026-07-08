@@ -42,7 +42,7 @@ export default function PharmacyPage() {
       setLoading(true);
       const params: any = { page, limit: perPage };
       if (search) params.search = search;
-      const res = await apiClient.get('/drugs', { params });
+      const res = await apiClient.get('/pharmacy/drugs', { params });
       if (res.data.success) {
         setDrugs(res.data.data || []);
         setTotal(res.data.meta?.total || 0);
@@ -56,7 +56,7 @@ export default function PharmacyPage() {
 
   const fetchLowStock = async () => {
     try {
-      const res = await apiClient.get('/drugs/low-stock');
+      const res = await apiClient.get('/pharmacy/drugs/low-stock');
       if (res.data.success) setLowStockCount(res.data.data?.length || 0);
     } catch { /* silent */ }
   };
@@ -67,7 +67,7 @@ export default function PharmacyPage() {
     setFormError(null);
     setFormSubmitting(true);
     try {
-      await apiClient.post('/drugs', {
+      await apiClient.post('/pharmacy/drugs', {
         genericName: form.genericName,
         brandName: form.brandName || form.genericName,
         category: form.category,

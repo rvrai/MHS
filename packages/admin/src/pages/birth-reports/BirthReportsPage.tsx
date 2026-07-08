@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DashboardShell from '../../components/layout/DashboardShell';
 import apiClient from '../../api/client';
-import { Baby, Plus, Search, Edit } from 'lucide-react';
+import { Baby, Plus, Search, Edit, X } from 'lucide-react';
 
 interface BirthReport {
   _id: string;
@@ -22,7 +22,22 @@ export default function BirthReportsPage() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
+  const [showModal, setShowModal] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [modalError, setModalError] = useState<string | null>(null);
   const perPage = 20;
+
+  const [form, setForm] = useState({
+    patientId: '',
+    doctorId: '',
+    babyGender: '',
+    dateOfBirth: '',
+    timeOfBirth: '',
+    birthWeight: '',
+    deliveryType: 'normal',
+    apgarScore: '',
+    description: '',
+  });
 
   useEffect(() => {
     loadReports();
@@ -43,6 +58,37 @@ export default function BirthReportsPage() {
     }
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setModalError(null);
+    try {
+      const payload: any = {
+        patientId: form.patientId,
+        doctorId: form.doctorId,
+        babyGender: form.babyGender,
+        dateOfBirth: form.dateOfBirth,
+        timeOfBirth: form.timeOfBirth || undefined,
+        birthWeight: form.birthWeight ? parseInt(form.birthWeight) : undefined,
+        deliveryType: form.deliveryType,
+        apgarScore: form.apgarScore ? parseInt(form.apgarScore) : undefined,
+        description: form.description || undefined,
+      };
+      const { data } = await apiClient.post('/birth-reports', payload);
+      if (data.success) {
+        setShowModal(false);
+        setForm({ patientId: '', doctorId: '', babyGender: '', dateOfBirth: '', timeOfBirth: '', birthWeight: '', deliveryType: 'normal', apgarScore: '', description: '' });
+        loadReports();
+      } else {
+        setModalError(data.message || 'Failed to record birth');
+      }
+    } catch (err: any) {
+      setModalError(err.response?.data?.message || 'Failed to record birth');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const totalPages = Math.ceil(total / perPage);
 
   return (
@@ -54,7 +100,7 @@ export default function BirthReportsPage() {
             <p className="text-gray-400 text-sm mt-1">Record and manage birth events</p>
           </div>
           <button
-            onClick={() => {/* TODO: open create modal */}}
+            onClick={() => setShowModal(true)}
             className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-500 transition-colors"
           >
             <Plus size={16} /> Record Birth
@@ -142,6 +188,96 @@ export default function BirthReportsPage() {
               </div>
             )}
           </>
+        )}
+
+        {/* Create Birth Report Modal */}
+        {showModal && (
+          <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+            <div className="bg-surface border border-glass-border rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between p-5 border-b border-glass-border">
+                <h2 className="text-lg font-semibold text-white">Record Birth</h2>
+                <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-white"><X className="w-5 h-5" /></button>
+              </div>
+              <form onSubmit={handleSubmit} className="p-5 space-y-4">
+                {modalError && <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3 text-red-400 text-sm">{modalError}</div>}
+
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">Patient ID *</label>
+                  <input required value={form.patientId} onChange={e => setForm({...form, patientId: e.target.value})}
+                    placeholder="Enter patient ID" className="w-full bg-deep border border-glass-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500/50" />
+                </div>
+
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">Doctor ID *</label>
+                  <input required value={form.doctorId} onChange={e => setForm({...form, doctorId: e.target.value})}
+                    placeholder="Enter doctor ID" className="w-full bg-deep border border-glass-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500/50" />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Date of Birth *</label>
+                    <input required type="date" value={form.dateOfBirth} onChange={e => setForm({...form, dateOfBirth: e.target.value})}
+                      className="w-full bg-deep border border-glass-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500/50" />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Time of Birth</label>
+                    <input type="time" value={form.timeOfBirth} onChange={e => setForm({...form, timeOfBirth: e.target.value})}
+                      className="w-full bg-deep border border-glass-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500/50" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Baby Gender *</label>
+                    <select required value={form.babyGender} onChange={e => setForm({...form, babyGender: e.target.value})}
+                      className="w-full bg-deep border border-glass-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500/50">
+                      <option value="">Select...</option>
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Birth Weight (g)</label>
+                    <input type="number" value={form.birthWeight} onChange={e => setForm({...form, birthWeight: e.target.value})}
+                      placeholder="e.g. 3200" className="w-full bg-deep border border-glass-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500/50" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Delivery Type</label>
+                    <select value={form.deliveryType} onChange={e => setForm({...form, deliveryType: e.target.value})}
+                      className="w-full bg-deep border border-glass-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500/50">
+                      <option value="normal">Normal</option>
+                      <option value="c-section">C-Section</option>
+                      <option value="assisted">Assisted</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">APGAR Score</label>
+                    <input type="number" min="0" max="10" value={form.apgarScore} onChange={e => setForm({...form, apgarScore: e.target.value})}
+                      placeholder="0-10" className="w-full bg-deep border border-glass-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500/50" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">Notes</label>
+                  <textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} rows={2}
+                    placeholder="Any additional notes..." className="w-full bg-deep border border-glass-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500/50 resize-none" />
+                </div>
+
+                <div className="flex gap-3 pt-2">
+                  <button type="button" onClick={() => setShowModal(false)}
+                    className="flex-1 px-4 py-2.5 border border-glass-border rounded-lg text-gray-300 text-sm hover:bg-white/5">Cancel</button>
+                  <button type="submit" disabled={submitting}
+                    className="flex-1 px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-500 disabled:opacity-50">
+                    {submitting ? 'Recording...' : 'Record Birth'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
         )}
       </div>
     </DashboardShell>

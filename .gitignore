@@ -10,8 +10,8 @@ yarn-error.log*
 # Build
 dist/
 build/
-.next/
 out/
+.next/
 .nuxt/
 .vercel/
 .netlify/
@@ -84,5 +84,10 @@ keys/
 *.pem
 *.key
 
-# AI / Agent / Memory Folders (keep in repo)
-# .agents/ .context/ .memory/ .prompts/ .rules/ .train/ are tracked
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/

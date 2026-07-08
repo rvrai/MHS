@@ -1,21 +1,39 @@
 import { useEffect, useState, useCallback } from 'react';
 import DashboardShell from '../../components/layout/DashboardShell';
 import apiClient from '../../api/client';
-import { Search, Plus, ChevronLeft, ChevronRight, X, CalendarClock, Clock, CheckCircle, XCircle } from 'lucide-react';
+import { Search, Plus, ChevronLeft, ChevronRight, X, CalendarClock, Clock, CheckCircle, XCircle, UserCheck, AlertTriangle } from 'lucide-react';
+
+interface ApprovalStep {
+  level: number;
+  approverName: string;
+  approverRole: string;
+  status: 'pending' | 'approved' | 'rejected';
+  comment?: string;
+  actionDate?: string;
+}
+
+interface LeaveBalance {
+  sick: { total: number; used: number; remaining: number };
+  casual: { total: number; used: number; remaining: number };
+  earned: { total: number; used: number; remaining: number };
+}
 
 interface Leave {
   _id: string;
   employeeId: { _id: string; firstName: string; lastName: string } | string;
+  employeeName?: string;
   leaveType: string;
   startDate: string;
   endDate: string;
   totalDays: number;
-  status: 'pending' | 'approved' | 'rejected';
+  status: 'pending' | 'manager_approved' | 'hr_approved' | 'approved' | 'rejected';
   reason: string;
   approvedBy?: { firstName: string; lastName: string } | string;
   approvedAt?: string;
   rejectionReason?: string;
   createdAt: string;
+  approvalChain?: ApprovalStep[];
+  balance?: LeaveBalance;
 }
 
 const LEAVE_TYPES = ['sick', 'casual', 'earned', 'maternity', 'paternity', 'unpaid'];
@@ -33,6 +51,9 @@ export default function LeavesPage() {
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [stats, setStats] = useState({ pending: 0, approved: 0, rejected: 0, total: 0 });
+  const [expandedLeave, setExpandedLeave] = useState<string | null>(null);
+  const [leaveBalances, setLeaveBalances] = useState<Record<string, LeaveBalance>>({});
+  const [conflictWarning, setConflictWarning] = useState<string | null>(null);
 
   const perPage = 20;
 
@@ -96,13 +117,61 @@ export default function LeavesPage() {
     }
   };
 
+  const handleApprove = async (leaveId: string) => {
+    try {
+      const { data } = await apiClient.put(`/hr/leaves/${leaveId}/approve`);
+      if (data.success) fetchLeaves();
+      else alert(data.message || 'Approval failed');
+    } catch { alert('Failed to approve leave'); }
+  };
+
+  const handleReject = async (leaveId: string) => {
+    const reason = prompt('Rejection reason (optional):');
+    if (reason === null) return;
+    try {
+      const { data } = await apiClient.put(`/hr/leaves/${leaveId}/reject`, { reason: reason || undefined });
+      if (data.success) fetchLeaves();
+      else alert(data.message || 'Rejection failed');
+    } catch { alert('Failed to reject leave'); }
+  };
+
+  const toggleExpand = async (leaveId: string, employeeId: string) => {
+    if (expandedLeave === leaveId) { setExpandedLeave(null); return; }
+    setExpandedLeave(leaveId);
+    if (!leaveBalances[employeeId]) {
+      try {
+        const res = await apiClient.get(`/hr/leaves/balances/${employeeId}`);
+        if (res.data.success) setLeaveBalances(prev => ({ ...prev, [employeeId]: res.data.data }));
+      } catch { /* silent */ }
+    }
+  };
+
   const statusBadge = (status: string) => {
     const colors: Record<string, string> = {
       pending: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
+      manager_approved: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
+      hr_approved: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
       approved: 'bg-green-500/20 text-green-400 border-green-500/30',
       rejected: 'bg-red-500/20 text-red-400 border-red-500/30',
     };
-    return <span className={`px-2 py-0.5 text-xs rounded-full border ${colors[status]}`}>{status}</span>;
+    const labels: Record<string, string> = {
+      pending: 'Pending',
+      manager_approved: 'Manager OK',
+      hr_approved: 'HR OK',
+      approved: 'Approved',
+      rejected: 'Rejected',
+    };
+    return <span className={`px-2 py-0.5 text-xs rounded-full border ${colors[status] || colors.pending}`}>{labels[status] || status}</span>;
+  };
+
+  const checkConflict = () => {
+    const conflict = leaves.filter(l => l.status !== 'rejected' && l.leaveType === form.leaveType &&
+      new Date(form.startDate) <= new Date(l.endDate) && new Date(form.endDate) >= new Date(l.startDate));
+    if (conflict.length >= 3) {
+      setConflictWarning(`${conflict.length} other employee(s) already have ${form.leaveType} leave during this period.`);
+    } else {
+      setConflictWarning(null);
+    }
   };
 
   const tabs = ['all', 'pending', 'approved', 'rejected'];
@@ -179,7 +248,7 @@ export default function LeavesPage() {
                 </thead>
                 <tbody className="divide-y divide-glass-border">
                   {leaves.map(l => (
-                    <tr key={l._id} className="hover:bg-white/5 transition-colors cursor-pointer">
+                    <tr key={l._id} className="hover:bg-white/5 transition-colors cursor-pointer" onClick={() => toggleExpand(l._id, typeof l.employeeId === 'string' ? l.employeeId : l.employeeId?._id)}>
                       <td className="px-4 py-3 text-sm text-white">{getEmployeeName(l.employeeId)}</td>
                       <td className="px-4 py-3 text-sm text-gray-300 capitalize">{l.leaveType}</td>
                       <td className="px-4 py-3 text-sm text-gray-300">{new Date(l.startDate).toLocaleDateString()}</td>
@@ -226,9 +295,15 @@ export default function LeavesPage() {
                     <input type="date" value={form.startDate} onChange={e => setForm({...form, startDate: e.target.value})} required className="w-full bg-surface border border-glass-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500/50" />
                   </div>
                   <div><label className="block text-xs text-gray-400 mb-1">End Date *</label>
-                    <input type="date" value={form.endDate} onChange={e => setForm({...form, endDate: e.target.value})} required className="w-full bg-surface border border-glass-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500/50" />
+                    <input type="date" value={form.endDate} onChange={e => { setForm({...form, endDate: e.target.value}); checkConflict(); }} required className="w-full bg-surface border border-glass-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500/50" />
                   </div>
                 </div>
+                {conflictWarning && (
+                  <div className="flex items-center gap-2 bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3">
+                    <AlertTriangle className="w-4 h-4 text-yellow-400 flex-shrink-0" />
+                    <p className="text-yellow-400 text-xs">{conflictWarning}</p>
+                  </div>
+                )}
                 <div><label className="block text-xs text-gray-400 mb-1">Reason</label>
                   <textarea value={form.reason} onChange={e => setForm({...form, reason: e.target.value})} rows={3} className="w-full bg-surface border border-glass-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500/50 resize-none" />
                 </div>

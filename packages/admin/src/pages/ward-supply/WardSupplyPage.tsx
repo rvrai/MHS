@@ -35,6 +35,9 @@ export default function WardSupplyPage() {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [statusFilter, setStatusFilter] = useState('');
+  const [showCreate, setShowCreate] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [form, setForm] = useState({ wardName: '', priority: 'normal', notes: '', items: [{ itemName: '', requestedQuantity: '1', unit: 'units' }] });
   const perPage = 20;
 
   useEffect(() => {
@@ -89,7 +92,7 @@ export default function WardSupplyPage() {
             <h1 className="text-2xl font-bold text-white">Ward Supply</h1>
             <p className="text-gray-400 text-sm mt-1">Manage ward inventory requisitions and dispatches</p>
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-500 transition-colors">
+          <button onClick={() => setShowCreate(true)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-500 transition-colors">
             <Plus size={16} /> New Requisition
           </button>
         </div>
@@ -186,6 +189,31 @@ export default function WardSupplyPage() {
           </>
         )}
       </div>
+      {showCreate && (
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+          <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto"><div className="flex items-center justify-between p-5 border-b border-gray-800 sticky top-0 bg-gray-900"><h2 className="text-lg font-semibold text-white">New Ward Requisition</h2><button onClick={() => setShowCreate(false)} className="text-gray-400 hover:text-white">✕</button></div>
+            <form onSubmit={async (e) => { e.preventDefault(); setSubmitting(true); try { await apiClient.post('/ward-supply/requisitions', form); setShowCreate(false); loadRequisitions(); } catch (err) { console.error(err); } finally { setSubmitting(false); } }} className="p-5 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div><label className="block text-xs text-gray-400 mb-1">Ward/Department *</label><input required value={form.wardName} onChange={e => setForm({...form, wardName: e.target.value})} placeholder="e.g. ICU, General Ward" className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm" /></div>
+                <div><label className="block text-xs text-gray-400 mb-1">Priority</label><select value={form.priority} onChange={e => setForm({...form, priority: e.target.value})} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm"><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="emergency">Emergency</option></select></div>
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-2"><label className="text-xs text-gray-400">Items</label><button type="button" onClick={() => setForm({...form, items: [...form.items, { itemName: '', requestedQuantity: '1', unit: 'units' }]})} className="text-xs text-blue-400 hover:text-blue-300">+ Add Item</button></div>
+                {form.items.map((item, idx) => (
+                  <div key={idx} className="grid grid-cols-12 gap-2 mb-2">
+                    <input value={item.itemName} onChange={e => { const items = [...form.items]; items[idx] = {...items[idx], itemName: e.target.value}; setForm({...form, items}); }} placeholder="Item name" className="col-span-5 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm" />
+                    <input type="number" value={item.requestedQuantity} onChange={e => { const items = [...form.items]; items[idx] = {...items[idx], requestedQuantity: e.target.value}; setForm({...form, items}); }} className="col-span-3 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm" />
+                    <input value={item.unit} onChange={e => { const items = [...form.items]; items[idx] = {...items[idx], unit: e.target.value}; setForm({...form, items}); }} placeholder="unit" className="col-span-3 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm" />
+                    {form.items.length > 1 && <button type="button" onClick={() => { const items = form.items.filter((_, i) => i !== idx); setForm({...form, items}); }} className="col-span-1 text-red-400 hover:text-red-300 text-xs">✕</button>}
+                  </div>
+                ))}
+              </div>
+              <div><label className="block text-xs text-gray-400 mb-1">Notes</label><textarea value={form.notes} onChange={e => setForm({...form, notes: e.target.value})} rows={2} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm resize-none" /></div>
+              <div className="flex gap-3 pt-2"><button type="button" onClick={() => setShowCreate(false)} className="flex-1 px-4 py-2.5 border border-gray-700 rounded-lg text-gray-300 text-sm">Cancel</button><button type="submit" disabled={submitting} className="flex-1 px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium disabled:opacity-50">{submitting ? 'Creating...' : 'Create'}</button></div>
+            </form>
+          </div>
+        </div>
+      )}
     </DashboardShell>
   );
 }

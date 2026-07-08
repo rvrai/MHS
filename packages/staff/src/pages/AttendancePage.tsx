@@ -43,6 +43,48 @@ export default function AttendancePage() {
           <span className="text-white text-lg font-semibold">{monthName} {year}</span>
           <button onClick={() => { if (month === 11) { setMonth(0); setYear(y => y + 1); } else setMonth(m => m + 1); }} className="p-2 text-gray-400 hover:text-white"><ChevronRight className="w-5 h-5" /></button>
         </div>
+        {/* Calendar Grid */}
+        {!loading && (
+          <div className="glass-light rounded-xl p-5 border border-glass-border">
+            <div className="grid grid-cols-7 gap-1 text-center mb-2">
+              {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => <div key={d} className="text-xs text-gray-500 font-medium py-1">{d}</div>)}
+            </div>
+            <div className="grid grid-cols-7 gap-1">
+              {(() => {
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const firstDay = new Date(year, month, 1).getDay();
+                const cells = [];
+                for (let i = 0; i < firstDay; i++) cells.push(<div key={`e${i}`} className="aspect-square" />);
+                for (let d = 1; d <= daysInMonth; d++) {
+                  const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                  const record = records.find(r => r.date?.startsWith(dateStr));
+                  const colors: Record<string, string> = {
+                    present: 'bg-green-500/20 text-green-400 border-green-500/40',
+                    absent: 'bg-red-500/20 text-red-400 border-red-500/40',
+                    'half-day': 'bg-yellow-500/20 text-yellow-400 border-yellow-500/40',
+                    'on-leave': 'bg-blue-500/20 text-blue-400 border-blue-500/40',
+                  };
+                  const style = record ? (colors[record.status] || 'bg-gray-500/10 text-gray-400 border-gray-500/20') : 'bg-gray-800/30 text-gray-600 border-transparent';
+                  cells.push(
+                    <div key={d} className={`aspect-square border rounded-lg flex flex-col items-center justify-center text-xs ${style} ${record ? 'cursor-pointer hover:opacity-80' : ''}`}
+                      title={record ? `${record.status}${record.checkIn ? ` | In: ${new Date(record.checkIn).toLocaleTimeString()}` : ''}${record.checkOut ? ` | Out: ${new Date(record.checkOut).toLocaleTimeString()}` : ''}` : 'No record'}>
+                      <span className="font-semibold">{d}</span>
+                      {record && <span className="text-[9px] capitalize">{record.status}</span>}
+                    </div>
+                  );
+                }
+                return cells;
+              })()}
+            </div>
+            <div className="flex items-center gap-4 mt-4 text-xs text-gray-500 justify-center">
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-green-500/40" /> Present</span>
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-red-500/40" /> Absent</span>
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-yellow-500/40" /> Half-Day</span>
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-blue-500/40" /> On Leave</span>
+            </div>
+          </div>
+        )}
+
         {loading ? <div className="text-gray-400 text-center py-12">Loading...</div> : error ? <div className="text-red-400 text-center py-12">{error}</div> : records.length === 0 ? <div className="text-gray-400 text-center py-12">No records for this month</div> : (
           <div className="glass-light rounded-xl overflow-hidden border border-glass-border"><table className="w-full"><thead><tr className="border-b border-glass-border text-left"><th className="px-4 py-3 text-xs text-gray-400 uppercase">Date</th><th className="px-4 py-3 text-xs text-gray-400 uppercase">Check In</th><th className="px-4 py-3 text-xs text-gray-400 uppercase">Check Out</th><th className="px-4 py-3 text-xs text-gray-400 uppercase">Status</th></tr></thead><tbody className="divide-y divide-glass-border">{records.map(r => (<tr key={r._id} className="hover:bg-white/5"><td className="px-4 py-3 text-sm text-white">{new Date(r.date).toLocaleDateString()}</td><td className="px-4 py-3 text-sm text-gray-300">{r.checkIn ? new Date(r.checkIn).toLocaleTimeString() : '—'}</td><td className="px-4 py-3 text-sm text-gray-300">{r.checkOut ? new Date(r.checkOut).toLocaleTimeString() : '—'}</td><td className="px-4 py-3">{statusBadge(r.status)}</td></tr>))}</tbody></table></div>
         )}

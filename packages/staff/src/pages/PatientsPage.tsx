@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../api/client';
-import { Search, User, ChevronRight, Filter, Calendar, Phone, AlertTriangle } from 'lucide-react';
+import { Search, User, ChevronRight, Filter, Calendar, Phone, AlertTriangle, Plus, History, FileText } from 'lucide-react';
 
 interface Patient {
   _id: string; firstName: string; lastName: string; gender: string;
@@ -96,6 +96,22 @@ export default function PatientsPage() {
                 </div>
               </div>
               <ChevronRight size={20} className="text-gray-600" />
+              <div className="flex items-center gap-2 ml-3" onClick={(e) => e.stopPropagation()}>
+                <button
+                  onClick={() => navigate(`/visits?patientId=${p._id}`)}
+                  className="flex items-center gap-1 px-3 py-1.5 bg-green-600/20 text-green-400 rounded-lg text-xs font-medium hover:bg-green-600/30 transition-colors"
+                  title="New Visit"
+                >
+                  <Plus size={14} /> Visit
+                </button>
+                <button
+                  onClick={() => navigate(`/patients/${p._id}`)}
+                  className="flex items-center gap-1 px-3 py-1.5 bg-blue-600/20 text-blue-400 rounded-lg text-xs font-medium hover:bg-blue-600/30 transition-colors"
+                  title="View History"
+                >
+                  <History size={14} /> History
+                </button>
+              </div>
             </div>
           ))}
         </div>

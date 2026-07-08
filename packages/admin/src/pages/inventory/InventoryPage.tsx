@@ -37,7 +37,7 @@ export default function InventoryPage() {
       setLoading(true);
       const params: any = { page, limit: perPage };
       if (search) params.search = search;
-      const res = await apiClient.get('/inventory', { params });
+      const res = await apiClient.get('/inventory/items', { params });
       if (res.data.success) { setItems(res.data.data || []); setTotal(res.data.meta?.total || 0); }
     } catch { setError('Failed to load inventory'); }
     finally { setLoading(false); }
@@ -55,7 +55,7 @@ export default function InventoryPage() {
   const handleAdd = async () => {
     setFormError(null); setFormSubmitting(true);
     try {
-      await apiClient.post('/inventory', {
+      await apiClient.post('/inventory/items', {
         itemName: form.itemName, category: form.category, sku: form.sku || undefined,
         currentStock: parseInt(form.stockQty) || 0, unit: form.unit,
         unitPrice: parseFloat(form.unitPrice) || 0, reorderLevel: parseInt(form.reorderLevel) || 10,

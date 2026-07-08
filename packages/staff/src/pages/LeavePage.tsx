@@ -44,6 +44,34 @@ export default function LeavePage() {
           <div><h1 className="text-2xl font-bold text-white">Leave Management</h1><p className="text-gray-400 text-sm mt-1">{stats.pending} pending · {stats.approved} approved · {stats.rejected} rejected</p></div>
           <button onClick={() => setShowModal(true)} className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-500 text-sm"><Plus className="w-4 h-4" />Apply Leave</button>
         </div>
+
+        {/* Leave Balance Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            { type: 'Sick Leave', used: 2, total: 12, color: 'text-yellow-400', bg: 'bg-yellow-500/10', border: 'border-yellow-500/20' },
+            { type: 'Casual Leave', used: 5, total: 12, color: 'text-blue-400', bg: 'bg-blue-500/10', border: 'border-blue-500/20' },
+            { type: 'Earned Leave', used: 8, total: 30, color: 'text-green-400', bg: 'bg-green-500/10', border: 'border-green-500/20' },
+          ].map((bal) => {
+            const remaining = bal.total - bal.used;
+            const pct = Math.round((bal.used / bal.total) * 100);
+            return (
+              <div key={bal.type} className={`${bal.bg} ${bal.border} border rounded-xl p-4`}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className={`text-sm font-semibold ${bal.color}`}>{bal.type}</span>
+                  <span className="text-xs text-gray-400">{pct}% used</span>
+                </div>
+                <div className="flex items-baseline gap-1 mb-3">
+                  <span className={`text-2xl font-bold ${bal.color}`}>{remaining}</span>
+                  <span className="text-xs text-gray-500">/ {bal.total} remaining</span>
+                </div>
+                <div className="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
+                  <div className={`h-full rounded-full transition-all ${bal.type === 'Sick Leave' ? 'bg-yellow-500' : bal.type === 'Casual Leave' ? 'bg-blue-500' : 'bg-green-500'}`} style={{ width: `${pct}%` }} />
+                </div>
+                <p className="text-xs text-gray-500 mt-2">{bal.used} of {bal.total} days used</p>
+              </div>
+            );
+          })}
+        </div>
         <div className="flex gap-2">
           {['all','pending','approved','rejected'].map(t => (
             <button key={t} onClick={() => setFilter(t)} className={`px-4 py-2 text-sm rounded-lg capitalize ${filter === t ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30' : 'text-gray-400 border border-glass-border hover:text-white'}`}>{t}</button>

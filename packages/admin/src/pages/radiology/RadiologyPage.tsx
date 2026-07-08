@@ -53,7 +53,7 @@ export default function RadiologyPage() {
       const params: any = { page, limit: perPage };
       if (search) params.search = search;
       if (statusFilter !== 'all') params.status = statusFilter;
-      const res = await apiClient.get('/radiology-orders', { params });
+      const res = await apiClient.get('/radiology/orders', { params });
       if (res.data.success) {
         setOrders(res.data.data || []);
         setTotal(res.data.meta?.total || 0);
@@ -71,7 +71,7 @@ export default function RadiologyPage() {
     setFormError(null);
     setFormSubmitting(true);
     try {
-      await apiClient.post('/radiology-orders', {
+      await apiClient.post('/radiology/orders', {
         patientId: form.patientId,
         imagingType: form.imagingType,
         bodyPart: form.bodyPart,

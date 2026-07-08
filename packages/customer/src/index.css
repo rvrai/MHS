@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-bg-void text-text-primary antialiased;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-glass-border rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-white/10;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-glass-medium backdrop-blur-md border border-glass-border rounded-2xl;
+  }
+
+  .glass-card-light {
+    @apply bg-glass-light backdrop-blur-md border border-glass-border rounded-xl;
+  }
+
+  .glass-input {
+    @apply bg-bg-deep/60 border border-glass-border rounded-lg px-3 py-2.5 text-text-primary
+           placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent/50
+           transition-all duration-200;
+  }
+
+  .btn-primary {
+    @apply px-4 py-2 rounded-lg bg-gradient-to-r from-accent to-cyan-600 text-white
+           font-medium hover:shadow-glow-accent transition-all duration-200
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-glass {
+    @apply px-4 py-2 rounded-lg bg-glass-light border border-glass-border
+           text-text-secondary hover:text-text-primary hover:bg-glass-medium
+           transition-all duration-200;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+}

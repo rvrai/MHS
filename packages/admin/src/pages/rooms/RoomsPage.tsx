@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import DashboardShell from '../../components/layout/DashboardShell';
 import apiClient from '../../api/client';
-import { Search, Plus, ChevronLeft, ChevronRight, X, BedDouble, Building2, ChevronDown, ChevronUp } from 'lucide-react';
+import { Search, Plus, ChevronLeft, ChevronRight, X, BedDouble, Building2, ChevronDown, ChevronUp, LayoutGrid, List, User } from 'lucide-react';
 
 interface Bed {
   _id: string;
@@ -41,6 +41,8 @@ export default function RoomsPage() {
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [stats, setStats] = useState({ totalBeds: 0, occupied: 0, available: 0 });
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
+  const [selectedBed, setSelectedBed] = useState<any>(null);
 
   const perPage = 20;
 
@@ -63,7 +65,7 @@ export default function RoomsPage() {
 
   const fetchStats = async () => {
     try {
-      const res = await apiClient.get('/rooms/bed-occupancy');
+      const res = await apiClient.get('/admissions/bed-occupancy');
       if (res.data.success) setStats(res.data.data);
     } catch { /* silent */ }
   };
@@ -134,11 +136,57 @@ export default function RoomsPage() {
           </button>
         </div>
 
+        {/* Occupancy Meter */}
+        <div className="glass-light rounded-xl p-4 border border-glass-border">
+          <div className="flex items-center justify-between mb-2"><span className="text-sm text-gray-400">Bed Occupancy</span><span className="text-sm text-white font-semibold">{stats.totalBeds > 0 ? Math.round((stats.occupied / stats.totalBeds) * 100) : 0}% occupied</span></div>
+          <div className="w-full h-3 bg-gray-800 rounded-full overflow-hidden flex">
+            <div className="h-full bg-red-500 transition-all" style={{ width: `${stats.totalBeds > 0 ? (stats.occupied / stats.totalBeds) * 100 : 0}%` }} />
+            <div className="h-full bg-green-500 transition-all" style={{ width: `${stats.totalBeds > 0 ? (stats.available / stats.totalBeds) * 100 : 0}%` }} />
+          </div>
+          <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
+            <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-green-500" /> {stats.available} Available</span>
+            <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-red-500" /> {stats.occupied} Occupied</span>
+          </div>
+        </div>
+
+        {/* View Toggle */}
+        <div className="flex items-center gap-2">
+          <button onClick={() => setViewMode('list')} className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg ${viewMode === 'list' ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30' : 'text-gray-400 border border-glass-border hover:text-white'}`}><List size={14} /> List</button>
+          <button onClick={() => setViewMode('grid')} className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg ${viewMode === 'grid' ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30' : 'text-gray-400 border border-glass-border hover:text-white'}`}><LayoutGrid size={14} /> Grid</button>
+        </div>
+
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
           <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search by room number or ward..." className="w-full bg-deep border border-glass-border rounded-lg pl-10 pr-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/50" />
         </div>
 
+        {/* Grid View */}
+        {viewMode === 'grid' && !loading && rooms.length > 0 && (
+          <div className="space-y-6">
+            {Object.entries(rooms.reduce((acc: Record<string, Room[]>, r) => { const ward = r.wardName || 'Unassigned'; if (!acc[ward]) acc[ward] = []; acc[ward].push(r); return acc; }, {})).map(([ward, wardRooms]) => (
+              <div key={ward} className="glass-light rounded-xl p-5 border border-glass-border">
+                <h3 className="text-white font-semibold mb-4 flex items-center gap-2"><Building2 size={16} className="text-blue-400" /> {ward}</h3>
+                <div className="space-y-4">
+                  {wardRooms.map(room => {
+                    const beds = bedsMap[room._id] || (room.beds || []);
+                    return (<div key={room._id}>
+                      <div className="flex items-center gap-2 mb-2"><span className="text-sm text-gray-300 font-medium">Room {room.roomNumber}</span><span className="text-xs text-gray-500 capitalize">{room.roomType}</span><div className="flex-1" /><span className="text-xs text-gray-500">{beds.filter((b: any) => b.status === 'occupied').length}/{beds.length} occupied</span></div>
+                      <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
+                        {beds.length > 0 ? beds.map((bed: any) => {
+                          const colorMap: Record<string, string> = { available: 'border-green-500/40 bg-green-500/10 text-green-400 hover:bg-green-500/20', occupied: 'border-blue-500/40 bg-blue-500/10 text-blue-400 hover:bg-blue-500/20', maintenance: 'border-yellow-500/40 bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500/20' };
+                          return (<button key={bed._id} onClick={() => { setSelectedBed({ ...bed, roomNumber: room.roomNumber, wardName: ward }); if (!bedsMap[room._id]) toggleExpand(room._id); }} className={`border rounded-lg p-2 text-center transition-colors cursor-pointer ${colorMap[bed.status] || colorMap.available}`}><BedDouble size={16} className="mx-auto mb-1" /><span className="text-xs block">{bed.bedNumber}</span><span className="text-[10px] capitalize">{bed.status}</span></button>);
+                        }) : <button onClick={() => toggleExpand(room._id)} className="col-span-full text-xs text-blue-400 py-2 hover:underline">Click to load beds</button>}
+                      </div>
+                    </div>);
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {viewMode === 'list' && (
+        <>
         {loading ? (
           <div className="text-gray-400 text-center py-12">Loading rooms...</div>
         ) : error ? (
@@ -213,6 +261,37 @@ export default function RoomsPage() {
               </div>
             </div>
           </>
+        )}
+        </>
+        )}
+
+        {/* Patient Detail Slide-out */}
+        {selectedBed && (
+          <div className="fixed inset-0 bg-black/60 flex items-center justify-end z-50" onClick={() => setSelectedBed(null)}>
+            <div className="w-full max-w-sm bg-gray-900 border-l border-gray-700 h-full overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
+              <div className="flex items-center justify-between mb-6"><h2 className="text-lg font-semibold text-white">Bed Details</h2><button onClick={() => setSelectedBed(null)} className="text-gray-400 hover:text-white"><X size={20} /></button></div>
+              <div className="space-y-4">
+                <div className="bg-gray-800 rounded-xl p-4 text-center">
+                  <BedDouble size={32} className={`mx-auto mb-2 ${selectedBed.status === 'occupied' ? 'text-blue-400' : selectedBed.status === 'maintenance' ? 'text-yellow-400' : 'text-green-400'}`} />
+                  <p className="text-white font-bold text-lg">{selectedBed.bedNumber}</p>
+                  <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${selectedBed.status === 'occupied' ? 'bg-blue-500/20 text-blue-400' : selectedBed.status === 'maintenance' ? 'bg-yellow-500/20 text-yellow-400' : 'bg-green-500/20 text-green-400'}`}>{selectedBed.status}</span>
+                </div>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between"><span className="text-gray-400">Room</span><span className="text-white">{selectedBed.roomNumber}</span></div>
+                  <div className="flex justify-between"><span className="text-gray-400">Ward</span><span className="text-white">{selectedBed.wardName || '—'}</span></div>
+                  {selectedBed.patientName && <div className="flex justify-between"><span className="text-gray-400">Patient</span><span className="text-white flex items-center gap-1"><User size={14} /> {selectedBed.patientName}</span></div>}
+                  {selectedBed.admissionDate && <div className="flex justify-between"><span className="text-gray-400">Admitted</span><span className="text-white">{new Date(selectedBed.admissionDate).toLocaleDateString()}</span></div>}
+                  {selectedBed.expectedDischarge && <div className="flex justify-between"><span className="text-gray-400">Expected Discharge</span><span className="text-white">{new Date(selectedBed.expectedDischarge).toLocaleDateString()}</span></div>}
+                </div>
+                {selectedBed.status === 'occupied' && (
+                  <button className="w-full py-2.5 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-500">Transfer Patient</button>
+                )}
+                {selectedBed.status !== 'maintenance' && (
+                  <button className="w-full py-2.5 border border-yellow-500/30 text-yellow-400 rounded-lg text-sm hover:bg-yellow-500/10">Mark Maintenance</button>
+                )}
+              </div>
+            </div>
+          </div>
         )}
 
         {showModal && (

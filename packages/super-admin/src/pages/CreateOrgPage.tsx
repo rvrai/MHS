@@ -189,7 +189,7 @@ export default function CreateOrgPage() {
                 <div className="relative">
                   <input type={showPassword ? 'text' : 'password'} value={form.ownerPassword}
                     onChange={e => setForm({...form, ownerPassword: e.target.value})}
-                    placeholder="Set owner password" required
+                    placeholder="Set owner password" required autoComplete="new-password"
                     className="w-full bg-[#1a1a2e] border border-glass-border rounded-lg px-3 py-2.5 pr-10 text-white text-sm placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50" />
                   <button type="button" onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-1">

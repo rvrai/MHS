@@ -3,12 +3,17 @@ import { useNavigate } from 'react-router-dom';
 import { Home, User, FileText, Calendar, Users, LogOut } from 'lucide-react';
 import { useAuthStore } from '../../store/auth';
 
+import { Building2, Activity, Share2 } from 'lucide-react';
+
 const NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: Home },
   { to: '/profile', label: 'Profile', icon: User },
-  { to: '/reports', label: 'Reports', icon: FileText },
   { to: '/appointments', label: 'Appointments', icon: Calendar },
+  { to: '/reports', label: 'Reports', icon: FileText },
+  { to: '/history', label: 'History', icon: Activity },
   { to: '/family', label: 'Family', icon: Users },
+  { to: '/facilities', label: 'Facilities', icon: Building2 },
+  { to: '/referrals', label: 'Referrals', icon: Share2 },
 ];
 
 export default function CustomerShell({ children }: { children: ReactNode }) {

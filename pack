@@ -1,349 +1,126 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState, useCallback } from 'react';
 import apiClient from '../api/client';
-import { useAuthStore } from '../store/auth';
-import { Calendar, Clock, MapPin, XCircle, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CheckCircle, XCircle, Calendar, Receipt, User, ChevronRight } from 'lucide-react';
 
-interface Appointment {
+interface Approval {
   _id: string;
-  hospitalName: string;
-  departmentName: string;
-  doctorName: string;
-  scheduledAt: string;
-  status: 'scheduled' | 'checked_in' | 'completed' | 'cancelled' | 'rescheduled';
-  type: string;
-  notes?: string;
+  type: 'leave' | 'reimbursement';
+  requesterName: string;
+  requesterId: string;
+  title: string;
+  submittedDate: string;
+  status: string;
+  chain?: { level: number; approverName: string; approverRole: string; status: string; comment?: string }[];
 }
 
-export default function AppointmentsPage() {
-  const [appointments, setAppointments] = useState<Appointment[]>([]);
+export default function ApprovalQueuePage() {
+  const [approvals, setApprovals] = useState<Approval[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [showBookModal, setShowBookModal] = useState(false);
-  const user = useAuthStore((s) => s.user);
+  const [error, setError] = useState<string | null>(null);
+  const [typeFilter, setTypeFilter] = useState<'all' | 'leave' | 'reimbursement'>('all');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchAppointments();
-  }, []);
-
-  const fetchAppointments = async () => {
+  const fetchApprovals = useCallback(async () => {
     setLoading(true);
     try {
-      const { data } = await apiClient.get('/appointments');
-      setAppointments(data.data || []);
-    } catch (err: any) {
-      setError(err.response?.data?.error?.message || 'Failed to load appointments');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const params: any = {};
+      if (typeFilter !== 'all') params.type = typeFilter;
+      const { data } = await apiClient.get('/approvals/pending', { params });
+      if (data.success) setApprovals(data.data || []);
+    } catch { setError('Failed to load approvals'); }
+    finally { setLoading(false); }
+  }, [typeFilter]);
 
-  const handleCancel = async (id: string) => {
-    if (!confirm('Are you sure you want to cancel this appointment?')) return;
+  useEffect(() => { fetchApprovals(); }, [fetchApprovals]);
+
+  const handleAction = async (id: string, action: 'approve' | 'reject') => {
+    const comment = action === 'reject' ? prompt('Reason (optional):') : undefined;
+    if (action === 'reject' && comment === null) return;
     try {
-      await apiClient.patch(`/appointments/${id}/cancel`);
-      setAppointments((prev) =>
-        prev.map((a) => (a._id === id ? { ...a, status: 'cancelled' } : a))
-      );
-    } catch (err: any) {
-      alert(err.response?.data?.error?.message || 'Failed to cancel');
-    }
+      const { data } = await apiClient.post(`/approvals/${id}/${action}`, { comment: comment || undefined });
+      if (data.success) {
+        fetchApprovals();
+        setExpandedId(null);
+      } else alert(data.message || 'Action failed');
+    } catch { alert('Failed to process approval'); }
   };
 
-  const handleReschedule = async (id: string, newDate: string) => {
-    try {
-      await apiClient.put(`/appointments/${id}`, { scheduledAt: newDate });
-      setAppointments((prev) =>
-        prev.map((a) => (a._id === id ? { ...a, scheduledAt: newDate, status: 'rescheduled' } : a))
-      );
-    } catch (err: any) {
-      alert(err.response?.data?.error?.message || 'Failed to reschedule');
-    }
-  };
-
-  const statusColors: Record<string, string> = {
-    scheduled: 'bg-blue-500/20 text-blue-400',
-    checked_in: 'bg-green-500/20 text-green-400',
-    completed: 'bg-gray-500/20 text-gray-400',
-    cancelled: 'bg-red-500/20 text-red-400',
-    rescheduled: 'bg-yellow-500/20 text-yellow-400',
+  const getIcon = (type: string) => {
+    if (type === 'leave') return <Calendar className="w-5 h-5 text-blue-400" />;
+    return <Receipt className="w-5 h-5 text-green-400" />;
   };
 
   return (
     <div className="min-h-screen bg-gray-950 text-white p-6">
-      <div className="max-w-5xl mx-auto">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-3xl font-bold">My Appointments</h1>
-            <p className="text-gray-400 mt-1">Manage your scheduled visits</p>
-          </div>
-          <button
-            onClick={() => setShowBookModal(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold flex items-center gap-2 transition-colors"
-          >
-            <Calendar size={20} /> Book Appointment
-          </button>
+      <div className="max-w-4xl mx-auto space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold">Approval Queue</h1>
+          <p className="text-gray-400 mt-1">{approvals.length} pending approvals</p>
         </div>
 
-        {loading && (
-          <div className="text-center py-12">
-            <RefreshCw size={32} className="animate-spin mx-auto mb-4 text-blue-400" />
-            <p className="text-gray-400">Loading appointments...</p>
-          </div>
-        )}
-
-        {error && (
-          <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 text-red-400">
-            {error}
-          </div>
-        )}
-
-        {!loading && appointments.length === 0 && (
-          <div className="text-center py-12 bg-gray-900 rounded-2xl">
-            <Calendar size={48} className="mx-auto mb-4 text-gray-600" />
-            <h3 className="text-xl font-semibold text-gray-300">No Appointments Yet</h3>
-            <p className="text-gray-500 mt-2">Book your first appointment to get started</p>
-            <button
-              onClick={() => setShowBookModal(true)}
-              className="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl"
-            >
-              Book Now
+        <div className="flex gap-2">
+          {(['all', 'leave', 'reimbursement'] as const).map(t => (
+            <button key={t} onClick={() => setTypeFilter(t)}
+              className={`px-4 py-2 text-sm rounded-lg capitalize transition-colors ${typeFilter === t ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30' : 'text-gray-400 border border-gray-800 hover:text-white'}`}>
+              {t}
             </button>
-          </div>
-        )}
+          ))}
+        </div>
 
-        <div className="space-y-3">
-          {appointments.map((apt) => (
-            <div
-              key={apt._id}
-              className="bg-gray-900 border border-gray-800 rounded-2xl p-5 hover:border-gray-700 transition-colors"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${statusColors[apt.status]}`}>
-                      {apt.status.replace('_', ' ').toUpperCase()}
-                    </span>
-                    <span className="text-gray-500 text-sm">{apt.type}</span>
+        {loading ? <div className="text-gray-400 text-center py-12">Loading approvals...</div>
+        : error ? <div className="text-red-400 text-center py-12">{error}</div>
+        : approvals.length === 0 ? <div className="text-gray-400 text-center py-12">No pending approvals</div>
+        : (
+          <div className="space-y-3">
+            {approvals.map(a => (
+              <div key={a._id} className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
+                <div className="p-5 flex items-center gap-4 cursor-pointer" onClick={() => setExpandedId(expandedId === a._id ? null : a._id)}>
+                  {getIcon(a.type)}
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-white font-medium">{a.requesterName}</span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-gray-800 text-gray-400 capitalize">{a.type}</span>
+                    </div>
+                    <p className="text-gray-400 text-sm mt-0.5">{a.title}</p>
                   </div>
-
-                  <h3 className="text-lg font-semibold">Dr. {apt.doctorName}</h3>
-                  <p className="text-gray-400 text-sm mt-1">{apt.departmentName}</p>
-
-                  <div className="flex items-center gap-4 mt-3 text-sm text-gray-400">
-                    <span className="flex items-center gap-1">
-                      <Calendar size={14} /> {new Date(apt.scheduledAt).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Clock size={14} /> {new Date(apt.scheduledAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <MapPin size={14} /> {apt.hospitalName}
-                    </span>
-                  </div>
-                  {apt.notes && (
-                    <p className="mt-2 text-gray-500 text-sm italic">{apt.notes}</p>
-                  )}
+                  <span className="text-xs text-gray-500">{new Date(a.submittedDate).toLocaleDateString()}</span>
+                  <ChevronRight className="w-4 h-4 text-gray-600" />
                 </div>
 
-                <div className="flex items-center gap-2 ml-4">
-                  {apt.status === 'scheduled' && (
-                    <>
-                      <button
-                        onClick={() => {
-                          const newDate = prompt('Enter new date & time (YYYY-MM-DDTHH:MM):', apt.scheduledAt.slice(0, 16));
-                          if (newDate) handleReschedule(apt._id, newDate);
-                        }}
-                        className="p-2 hover:bg-blue-500/10 rounded-lg text-blue-400 transition-colors"
-                        title="Reschedule"
-                      >
-                        <RefreshCw size={18} />
+                {expandedId === a._id && (
+                  <div className="px-5 pb-5 border-t border-gray-800 pt-4 space-y-3">
+                    {a.chain && a.chain.length > 0 && (
+                      <div className="space-y-2 mb-4">
+                        <h4 className="text-xs text-gray-500 uppercase">Approval Chain</h4>
+                        {a.chain.map((step, i) => (
+                          <div key={i} className="flex items-center gap-3 text-sm">
+                            <span className="w-6 h-6 rounded-full bg-gray-800 flex items-center justify-center text-xs text-gray-400">{step.level}</span>
+                            <div className="flex-1">
+                              <span className="text-white">{step.approverName}</span>
+                              <span className="text-gray-500 text-xs ml-2">({step.approverRole})</span>
+                            </div>
+                            <span className={`text-xs px-2 py-0.5 rounded-full ${step.status === 'approved' ? 'bg-green-500/20 text-green-400' : step.status === 'rejected' ? 'bg-red-500/20 text-red-400' : 'bg-yellow-500/20 text-yellow-400'}`}>
+                              {step.status}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="flex gap-3">
+                      <button onClick={() => handleAction(a._id, 'approve')}
+                        className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-500">
+                        <CheckCircle className="w-4 h-4" /> Approve
                       </button>
-                      <button
-                        onClick={() => handleCancel(apt._id)}
-                        className="p-2 hover:bg-red-500/10 rounded-lg text-red-400 transition-colors"
-                        title="Cancel"
-                      >
-                        <XCircle size={18} />
+                      <button onClick={() => handleAction(a._id, 'reject')}
+                        className="flex items-center gap-2 px-4 py-2 bg-red-600/20 border border-red-500/30 text-red-400 rounded-lg text-sm hover:bg-red-600/30">
+                        <XCircle className="w-4 h-4" /> Reject
                       </button>
-                    </>
-                  )}
-                </div>
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {showBookModal && (
-        <BookAppointmentModal
-          onClose={() => setShowBookModal(false)}
-          onBooked={() => {
-            setShowBookModal(false);
-            fetchAppointments();
-          }}
-        />
-      )}
-    </div>
-  );
-}
-
-function BookAppointmentModal({ onClose, onBooked }: { onClose: () => void; onBooked: () => void }) {
-  const [step, setStep] = useState<'hospital' | 'department' | 'doctor' | 'slot'>('hospital');
-  const [hospitals, setHospitals] = useState<any[]>([]);
-  const [departments, setDepartments] = useState<any[]>([]);
-  const [doctors, setDoctors] = useState<any[]>([]);
-  const [selectedHospital, setSelectedHospital] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState('');
-  const [selectedDoctor, setSelectedDoctor] = useState('');
-  const [selectedSlot, setSelectedSlot] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    const fetchHospitals = async () => {
-      try {
-        const { data } = await apiClient.get('/facilities');
-        setHospitals(data.data || []);
-      } catch {}
-    };
-    fetchHospitals();
-  }, []);
-
-  const fetchDepartments = async () => {
-    setLoading(true);
-    try {
-      const { data } = await apiClient.get('/departments');
-      setDepartments(data.data || []);
-      setStep('department');
-    } catch (err: any) {
-      setError('Failed to load departments');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchDoctors = async () => {
-    setLoading(true);
-    try {
-      const { data } = await apiClient.get('/doctors');
-      setDoctors(data.data || []);
-      setStep('doctor');
-    } catch (err: any) {
-      setError('Failed to load doctors');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleBook = async () => {
-    if (!selectedDoctor || !selectedSlot) {
-      setError('Please select a doctor and time slot');
-      return;
-    }
-    setLoading(true);
-    try {
-      await apiClient.post('/appointments', {
-        doctorId: selectedDoctor,
-        scheduledAt: selectedSlot,
-        type: 'consultation',
-      });
-      onBooked();
-    } catch (err: any) {
-      setError(err.response?.data?.error?.message || 'Booking failed');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-      <div className="bg-gray-900 border border-gray-700 rounded-2xl p-6 w-full max-w-lg mx-4">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold">Book Appointment</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-white">✕</button>
-        </div>
-
-        <div className="flex gap-2 mb-6">
-          {['hospital', 'department', 'doctor', 'slot'].map((s, i) => (
-            <div key={s} className={`flex-1 text-center text-xs py-1 rounded-full ${step === s ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-500'}`}>
-              {i + 1}. {s}
-            </div>
-          ))}
-        </div>
-
-        {error && <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3 text-red-400 text-sm mb-4">{error}</div>}
-
-        {step === 'hospital' && (
-          <div className="space-y-2 max-h-64 overflow-y-auto">
-            {hospitals.map((h) => (
-              <button
-                key={h._id}
-                onClick={() => { setSelectedHospital(h._id); fetchDepartments(); }}
-                className="w-full text-left p-3 rounded-xl bg-gray-800 hover:bg-gray-700 transition-colors"
-              >
-                <div className="font-semibold">{h.name}</div>
-                <div className="text-sm text-gray-400">{h.address?.city}</div>
-              </button>
             ))}
-          </div>
-        )}
-
-        {step === 'department' && (
-          <div className="space-y-2 max-h-64 overflow-y-auto">
-            <button onClick={() => setStep('hospital')} className="text-sm text-blue-400 flex items-center gap-1 mb-2">
-              <ChevronLeft size={14} /> Back
-            </button>
-            {departments.map((d) => (
-              <button
-                key={d._id || d.name}
-                onClick={() => { setSelectedDepartment(d.name); fetchDoctors(); }}
-                className="w-full text-left p-3 rounded-xl bg-gray-800 hover:bg-gray-700 transition-colors"
-              >
-                <div className="font-semibold">{d.name}</div>
-              </button>
-            ))}
-          </div>
-        )}
-
-        {step === 'doctor' && (
-          <div className="space-y-2 max-h-64 overflow-y-auto">
-            <button onClick={() => setStep('department')} className="text-sm text-blue-400 flex items-center gap-1 mb-2">
-              <ChevronLeft size={14} /> Back
-            </button>
-            {doctors.map((d) => (
-              <button
-                key={d._id}
-                onClick={() => { setSelectedDoctor(d._id); setStep('slot'); }}
-                className="w-full text-left p-3 rounded-xl bg-gray-800 hover:bg-gray-700 transition-colors"
-              >
-                <div className="font-semibold">Dr. {d.firstName} {d.lastName}</div>
-                <div className="text-sm text-gray-400">{d.specialization || d.departmentName}</div>
-              </button>
-            ))}
-          </div>
-        )}
-
-        {step === 'slot' && (
-          <div>
-            <button onClick={() => setStep('doctor')} className="text-sm text-blue-400 flex items-center gap-1 mb-2">
-              <ChevronLeft size={14} /> Back
-            </button>
-            <label className="block text-sm text-gray-400 mb-2">Select Date & Time</label>
-            <input
-              type="datetime-local"
-              className="w-full bg-gray-800 border border-gray-700 rounded-xl p-3 text-white"
-              value={selectedSlot}
-              onChange={(e) => setSelectedSlot(e.target.value)}
-              min={new Date().toISOString().slice(0, 16)}
-            />
-            <button
-              onClick={handleBook}
-              disabled={loading}
-              className="mt-4 w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white py-3 rounded-xl font-semibold"
-            >
-              {loading ? 'Booking...' : 'Confirm Booking'}
-            </button>
           </div>
         )}
       </div>

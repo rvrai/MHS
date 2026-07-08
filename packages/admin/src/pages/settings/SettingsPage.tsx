@@ -26,7 +26,7 @@ export default function SettingsPage() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await apiClient.get('/organizations/me');
+        const res = await apiClient.get('/organization');
         if (res.data.success) {
           const o = res.data.data;
           setOrg(o);
@@ -45,7 +45,7 @@ export default function SettingsPage() {
   const handleSaveBranding = async () => {
     setSaving(true); setSaveMsg(null);
     try {
-      await apiClient.put('/organizations/me', { settings: { primaryColor, secondaryColor, timezone, dateFormat, currency, language } });
+      await apiClient.put('/organization', { settings: { primaryColor, secondaryColor, timezone, dateFormat, currency, language } });
       setSaveMsg('Settings saved successfully');
       setTimeout(() => setSaveMsg(null), 3000);
     } catch (err: any) { setError('Failed to save settings'); }

@@ -27,10 +27,12 @@ const CATEGORY_COLORS: Record<string, string> = {
 export default function FacilitiesPage() {
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showCreate, setShowCreate] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [form, setForm] = useState({ name: '', category: 'diagnostics', description: '', location: '', timings: '' });
+  const categories = ['diagnostics', 'pharmacy', 'cafeteria', 'parking', 'ambulance', 'blood_bank', 'physiotherapy', 'other'];
 
-  useEffect(() => {
-    loadFacilities();
-  }, []);
+  useEffect(() => { loadFacilities(); }, []);
 
   const loadFacilities = async () => {
     setLoading(true);
@@ -61,7 +63,7 @@ export default function FacilitiesPage() {
             <h1 className="text-2xl font-bold text-white">Facilities</h1>
             <p className="text-gray-400 text-sm mt-1">Manage hospital facilities across branches</p>
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-500 transition-colors">
+          <button onClick={() => setShowCreate(true)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-500 transition-colors">
             <Plus size={16} /> Add Facility
           </button>
         </div>
@@ -103,6 +105,24 @@ export default function FacilitiesPage() {
           </div>
         )}
       </div>
+      {showCreate && (
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+          <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-md"><div className="flex items-center justify-between p-5 border-b border-gray-800"><h2 className="text-lg font-semibold text-white">Add Facility</h2><button onClick={() => setShowCreate(false)} className="text-gray-400 hover:text-white">✕</button></div>
+            <form onSubmit={async (e) => { e.preventDefault(); setSubmitting(true); try { await apiClient.post('/facilities', form); setShowCreate(false); loadFacilities(); } catch (err) { console.error(err); } finally { setSubmitting(false); } }} className="p-5 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div><label className="block text-xs text-gray-400 mb-1">Name *</label><input required value={form.name} onChange={e => setForm({...form, name: e.target.value})} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm" /></div>
+                <div><label className="block text-xs text-gray-400 mb-1">Category *</label><select required value={form.category} onChange={e => setForm({...form, category: e.target.value})} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm">{categories.map(c => <option key={c} value={c}>{c.replace('_', ' ')}</option>)}</select></div>
+              </div>
+              <div><label className="block text-xs text-gray-400 mb-1">Description</label><textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} rows={2} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm resize-none" /></div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><label className="block text-xs text-gray-400 mb-1">Location</label><input value={form.location} onChange={e => setForm({...form, location: e.target.value})} placeholder="Room/Floor/Building" className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm" /></div>
+                <div><label className="block text-xs text-gray-400 mb-1">Hours</label><input value={form.timings} onChange={e => setForm({...form, timings: e.target.value})} placeholder="e.g. 9AM-6PM" className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm" /></div>
+              </div>
+              <div className="flex gap-3 pt-2"><button type="button" onClick={() => setShowCreate(false)} className="flex-1 px-4 py-2.5 border border-gray-700 rounded-lg text-gray-300 text-sm">Cancel</button><button type="submit" disabled={submitting} className="flex-1 px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium disabled:opacity-50">{submitting ? 'Creating...' : 'Create'}</button></div>
+            </form>
+          </div>
+        </div>
+      )}
     </DashboardShell>
   );
 }

@@ -31,7 +31,7 @@ export default function LoginPage() {
         {error && <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-sm rounded-lg px-4 py-3 mb-4">{error}</div>}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div><label className="block text-xs text-gray-400 mb-1">Email</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} required className="w-full bg-surface border border-glass-border rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500/50" /></div>
-          <div><label className="block text-xs text-gray-400 mb-1">Password</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} required className="w-full bg-surface border border-glass-border rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500/50" /></div>
+          <div><label className="block text-xs text-gray-400 mb-1">Password</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password" className="w-full bg-surface border border-glass-border rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500/50" /></div>
           <button type="submit" disabled={loading} className="w-full flex items-center justify-center gap-2 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-500 disabled:opacity-50"><LogIn className="w-4 h-4" />{loading ? 'Signing in...' : 'Sign In'}</button>
         </form>
       </div>

@@ -42,6 +42,10 @@ export default function HospitalExpensesPage() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
+  const [showCreate, setShowCreate] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [form, setForm] = useState({ expenseType: 'utility', amount: '', description: '', expenseDate: new Date().toISOString().split('T')[0], vendor: '' });
+  const types = ['utility', 'maintenance', 'equipment', 'supplies', 'food', 'cleaning', 'security', 'transport', 'marketing', 'insurance', 'license', 'training', 'other'];
   const perPage = 20;
 
   useEffect(() => {
@@ -83,7 +87,7 @@ export default function HospitalExpensesPage() {
             <h1 className="text-2xl font-bold text-white">Hospital Expenses</h1>
             <p className="text-gray-400 text-sm mt-1">Track operational expenses by category</p>
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-500 transition-colors">
+          <button onClick={() => setShowCreate(true)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-500 transition-colors">
             <Plus size={16} /> Record Expense
           </button>
         </div>
@@ -170,6 +174,24 @@ export default function HospitalExpensesPage() {
           </>
         )}
       </div>
+      {showCreate && (
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+          <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-md"><div className="flex items-center justify-between p-5 border-b border-gray-800"><h2 className="text-lg font-semibold text-white">Record Expense</h2><button onClick={() => setShowCreate(false)} className="text-gray-400 hover:text-white">✕</button></div>
+            <form onSubmit={async (e) => { e.preventDefault(); setSubmitting(true); try { await apiClient.post('/hospital-expenses', { ...form, amount: parseFloat(form.amount) }); setShowCreate(false); loadExpenses(); loadSummary(); } catch (err) { console.error(err); } finally { setSubmitting(false); } }} className="p-5 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div><label className="block text-xs text-gray-400 mb-1">Type *</label><select required value={form.expenseType} onChange={e => setForm({...form, expenseType: e.target.value})} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm">{types.map(t => <option key={t} value={t}>{t}</option>)}</select></div>
+                <div><label className="block text-xs text-gray-400 mb-1">Amount (₹) *</label><input required type="number" value={form.amount} onChange={e => setForm({...form, amount: e.target.value})} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm" /></div>
+              </div>
+              <div><label className="block text-xs text-gray-400 mb-1">Description</label><textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} rows={2} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm resize-none" /></div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><label className="block text-xs text-gray-400 mb-1">Date *</label><input type="date" required value={form.expenseDate} onChange={e => setForm({...form, expenseDate: e.target.value})} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm" /></div>
+                <div><label className="block text-xs text-gray-400 mb-1">Vendor</label><input value={form.vendor} onChange={e => setForm({...form, vendor: e.target.value})} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm" /></div>
+              </div>
+              <div className="flex gap-3 pt-2"><button type="button" onClick={() => setShowCreate(false)} className="flex-1 px-4 py-2.5 border border-gray-700 rounded-lg text-gray-300 text-sm">Cancel</button><button type="submit" disabled={submitting} className="flex-1 px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium disabled:opacity-50">{submitting ? 'Recording...' : 'Record'}</button></div>
+            </form>
+          </div>
+        </div>
+      )}
     </DashboardShell>
   );
 }

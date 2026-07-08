@@ -1,5 +1,6 @@
 import { Response } from 'express';
 import { AuthRequest } from '../../shared/middleware/auth';
+import { Observation } from '../../shared/models/observation.model';
 import { observationService } from '../../shared/services/observation.service';
 import { z } from 'zod';
 
@@ -23,17 +24,43 @@ const submitObservationSchema = z.object({
 
 class ObservationController {
   /** POST /api/observations — Save clinical observation */
-  async save(req: AuthRequest, res: Response): Promise<void> {
+  async create(req: AuthRequest, res: Response): Promise<void> {
     try {
-      const input = submitObservationSchema.parse(req.body);
-      res.status(201).json({ success: true, data: { observationId: 'obs-placeholder', ...input } });
+      const { formId, patientId, patientAge, patientGender, values, formValues, visitId } = req.body;
+      const observation = await Observation.create({
+        formId,
+        patientId,
+        patientAge,
+        patientGender,
+        visitId,
+        values: values || {},
+        formValues: formValues || [],
+        createdBy: req.user?.userId,
+        organizationId: req.user?.organizationId,
+        branchId: req.user?.branchId,
+      });
+      res.status(201).json({
+        success: true,
+        data: {
+          _id: observation._id,
+          message: 'Observation saved successfully',
+          formId: observation.formId,
+          patientId: observation.patientId,
+          createdAt: observation.createdAt,
+        },
+      });
     } catch (error: any) {
       if (error.name === 'ZodError') {
         res.status(400).json({ success: false, error: { code: 'VALIDATION_ERROR', details: error.errors } });
         return;
       }
-      res.status(500).json({ success: false, error: { code: 'INTERNAL_ERROR' } });
+      res.status(500).json({ success: false, error: { code: 'INTERNAL_ERROR', message: error.message } });
     }
+  }
+
+  /** POST /api/observations — Save clinical observation (legacy name) */
+  async save(req: AuthRequest, res: Response): Promise<void> {
+    return this.create(req, res);
   }
 
   /** GET /api/visits/:id/observations — Get old vs new with changes highlighted */

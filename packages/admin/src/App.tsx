@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import ErrorBoundary from './components/ErrorBoundary';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import PatientsPage from './pages/patients/PatientsPage';
@@ -30,10 +31,15 @@ import BranchesPage from './pages/branches/BranchesPage';
 import RBACPage from './pages/rbac/RBACPage';
 import AttendancePage from './pages/attendance/AttendancePage';
 import PayrollPage from './pages/payroll/PayrollPage';
+import PurchaseOrdersPage from './pages/purchase-orders/PurchaseOrdersPage';
+import ComplaintsPage from './pages/hr-complaints/ComplaintsPage';
+import PoliciesPage from './pages/hr-policies/PoliciesPage';
+import DataSharingPage from './pages/data-sharing/DataSharingPage';
 
 export default function App() {
   return (
     <BrowserRouter>
+      <ErrorBoundary>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
@@ -56,6 +62,10 @@ export default function App() {
         <Route path="/rbac" element={<RBACPage />} />
         <Route path="/attendance" element={<AttendancePage />} />
         <Route path="/payroll" element={<PayrollPage />} />
+        <Route path="/purchase-orders" element={<PurchaseOrdersPage />} />
+        <Route path="/hr-complaints" element={<ComplaintsPage />} />
+        <Route path="/hr-policies" element={<PoliciesPage />} />
+        <Route path="/data-sharing" element={<DataSharingPage />} />
 
         {/* Clinical Documentation */}
         <Route path="/birth-reports" element={<BirthReportsPage />} />
@@ -79,6 +89,7 @@ export default function App() {
 
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
       </Routes>
+      </ErrorBoundary>
     </BrowserRouter>
   );
 }

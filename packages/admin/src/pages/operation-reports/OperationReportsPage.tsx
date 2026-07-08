@@ -27,6 +27,9 @@ export default function OperationReportsPage() {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [statusFilter, setStatusFilter] = useState('');
+  const [showCreate, setShowCreate] = useState(false);
+  const [form, setForm] = useState({ patientId: '', operationType: '', operationDate: '', primarySurgeonId: '', anesthesiaType: '', preOpDiagnosis: '' });
+  const [submitting, setSubmitting] = useState(false);
   const perPage = 20;
 
   useEffect(() => {
@@ -52,6 +55,12 @@ export default function OperationReportsPage() {
 
   const totalPages = Math.ceil(total / perPage);
 
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault(); setSubmitting(true);
+    try { await apiClient.post('/operation-reports', form); setShowCreate(false); loadReports(); }
+    catch (err) { console.error(err); } finally { setSubmitting(false); }
+  };
+
   return (
     <DashboardShell>
       <div className="space-y-6">
@@ -60,7 +69,7 @@ export default function OperationReportsPage() {
             <h1 className="text-2xl font-bold text-white">Operation Reports</h1>
             <p className="text-gray-400 text-sm mt-1">Manage surgical operations and status tracking</p>
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-500 transition-colors">
+          <button onClick={() => setShowCreate(true)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-500 transition-colors">
             <Plus size={16} /> Schedule Operation
           </button>
         </div>
@@ -140,6 +149,18 @@ export default function OperationReportsPage() {
           </>
         )}
       </div>
+      {showCreate && (
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+          <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-lg"><div className="flex items-center justify-between p-5 border-b border-gray-800"><h2 className="text-lg font-semibold text-white">Schedule Operation</h2><button onClick={() => setShowCreate(false)} className="text-gray-400 hover:text-white">✕</button></div>
+            <form onSubmit={handleCreate} className="p-5 space-y-4">
+              <div className="grid grid-cols-2 gap-3"><div><label className="block text-xs text-gray-400 mb-1">Patient ID *</label><input required value={form.patientId} onChange={e => setForm({...form, patientId: e.target.value})} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm" /></div><div><label className="block text-xs text-gray-400 mb-1">Surgeon ID *</label><input required value={form.primarySurgeonId} onChange={e => setForm({...form, primarySurgeonId: e.target.value})} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm" /></div></div>
+              <div className="grid grid-cols-2 gap-3"><div><label className="block text-xs text-gray-400 mb-1">Operation Type *</label><input required value={form.operationType} onChange={e => setForm({...form, operationType: e.target.value})} placeholder="e.g. Appendectomy" className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm" /></div><div><label className="block text-xs text-gray-400 mb-1">Date *</label><input type="date" required value={form.operationDate} onChange={e => setForm({...form, operationDate: e.target.value})} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm" /></div></div>
+              <div className="grid grid-cols-2 gap-3"><div><label className="block text-xs text-gray-400 mb-1">Anesthesia Type</label><select value={form.anesthesiaType} onChange={e => setForm({...form, anesthesiaType: e.target.value})} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm"><option value="">Select...</option><option>General</option><option>Local</option><option>Regional</option><option>Spinal</option></select></div><div><label className="block text-xs text-gray-400 mb-1">Pre-Op Diagnosis</label><input value={form.preOpDiagnosis} onChange={e => setForm({...form, preOpDiagnosis: e.target.value})} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm" /></div></div>
+              <div className="flex gap-3 pt-2"><button type="button" onClick={() => setShowCreate(false)} className="flex-1 px-4 py-2.5 border border-gray-700 rounded-lg text-gray-300 text-sm">Cancel</button><button type="submit" disabled={submitting} className="flex-1 px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium disabled:opacity-50">{submitting ? 'Creating...' : 'Schedule'}</button></div>
+            </form>
+          </div>
+        </div>
+      )}
     </DashboardShell>
   );
 }
