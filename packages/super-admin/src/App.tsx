@@ -15,6 +15,8 @@ import FormFillerPage from './pages/FormFillerPage';
 import InteractionsPage from './pages/InteractionsPage';
 import TemplatesPage from './pages/TemplatesPage';
 import TemplateBuilder from './pages/TemplateBuilder';
+import PageBuilder from './pages/PageBuilder';
+import PageTemplatesPage from './pages/PageTemplatesPage';
 
 export default function App() {
   return (
@@ -35,9 +37,12 @@ export default function App() {
           <Route path="/forms/new" element={<FormDesignerPage />} />
           <Route path="/forms/:id/edit" element={<FormDesignerPage />} />
           <Route path="/forms/:id/fill" element={<FormFillerPage />} />
-          <Route path="/templates" element={<TemplatesPage />} />
-          <Route path="/templates/new" element={<TemplateBuilder />} />
-          <Route path="/templates/:id/edit" element={<TemplateBuilder />} />
+          <Route path="/templates" element={<PageTemplatesPage />} />
+          <Route path="/templates/new" element={<PageBuilder />} />
+          <Route path="/templates/:id/edit" element={<PageBuilder />} />
+          <Route path="/report-templates" element={<TemplatesPage />} />
+          <Route path="/report-templates/new" element={<TemplateBuilder />} />
+          <Route path="/report-templates/:id/edit" element={<TemplateBuilder />} />
           <Route path="/interactions" element={<InteractionsPage />} />
         </Route>
       </Routes>

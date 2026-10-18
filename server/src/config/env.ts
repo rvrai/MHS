@@ -63,6 +63,26 @@ export const config = {
     url: process.env.REDIS_URL || 'redis://localhost:6379',
   },
 
+  // Object storage for uploaded resources (logos, favicons, reports, etc.).
+  // provider: 's3' uses any S3-compatible service (MinIO / LocalStack / AWS S3);
+  // 'local' (default) stores files under `resources/` on disk.
+  storage: {
+    provider: (process.env.STORAGE_PROVIDER || 'local') as 's3' | 'local',
+    s3: {
+      endpoint: process.env.S3_ENDPOINT || 'http://localhost:4566', // floci AWS emulator (LocalStack-compatible)
+      region: process.env.S3_REGION || 'us-east-1',
+      bucket: process.env.S3_BUCKET || 'mhs-resources',
+      accessKeyId: process.env.S3_ACCESS_KEY_ID || 'test',          // floci default credentials
+      secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || 'test',  // floci default credentials
+      publicBaseUrl: process.env.S3_PUBLIC_BASE_URL || 'http://localhost:4566/mhs-resources',
+      forcePathStyle: true,
+    },
+    resourcesDir: process.env.RESOURCES_DIR || 'resources',
+    // Public base URL used to build absolute image URLs for local-disk storage.
+    // e.g. "http://localhost:3001" (super-admin backend) or your production domain.
+    publicBaseUrl: process.env.PUBLIC_BASE_URL || 'http://localhost:3001',
+  },
+
   cors: {
     origins: [
       'http://localhost:5173', // Vite dev server

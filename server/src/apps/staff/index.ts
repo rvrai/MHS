@@ -5,6 +5,7 @@ import { tenantMiddleware } from '../../shared/middleware/tenant';
 import { archiveMiddleware } from '../../shared/middleware/archive';
 import { themeMiddleware, themeRoute } from '../../shared/middleware/theme';
 import { authRateLimiter } from '../../shared/middleware/rate-limiter';
+import { apiMonitorMiddleware } from '../../shared/middleware/api-monitor';
 import { staffAuthController } from './auth.controller';
 import { patientController } from './patient.controller';
 import { visitController } from './visit.controller';
@@ -45,6 +46,7 @@ const app = createApp('staff', (app) => {
 
   // === Protected Routes ===
   app.use(authMiddleware('staff'));
+  app.use(apiMonitorMiddleware('staff'));
   app.use(tenantMiddleware);
   app.use(archiveMiddleware);
   app.use(themeMiddleware);
@@ -203,10 +205,10 @@ const app = createApp('staff', (app) => {
       const history = await MedicalHistory.findOne({ patientId: req.params.id, isArchived: false });
       if (!history) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'History not found' } });
       // Update in antecedents or treatments
-      let found = history.antecedents.id(req.params.itemId);
+      let found: any = history.antecedents.id(req.params.itemId);
       if (found) {
         if (alertLevel) found.alertLevel = alertLevel;
-        found.updatedBy = req.user?.userId;
+        found.updatedBy = req.user?.userId as any;
       } else {
         found = history.treatments.id(req.params.itemId);
         if (found && alertLevel) found.alertLevel = alertLevel;
@@ -505,37 +507,90 @@ const app = createApp('staff', (app) => {
   // === Approval Queue ===
   app.get('/api/approvals/pending', async (req: AuthRequest, res) => {
     try {
-      const pendingLeaves = await Leave.find({ isArchived: false, status: 'pending' }).populate('employeeId', 'firstName lastName').lean();
-      res.json({ success: true, data: pendingLeaves });
+      const { type } = req.query as any;
+      const results: any[] = [];
+      if (!type || type === 'all' || type === 'leave') {
+        const pendingLeaves = await Leave.find({ isArchived: false, status: 'pending' }).populate('employeeId', 'firstName lastName').lean();
+        pendingLeaves.forEach((l: any) => results.push({
+          _id: l._id,
+          type: 'leave',
+          requesterName: `${l.employeeId?.firstName || 'Staff'} ${l.employeeId?.lastName || ''}`.trim(),
+          requesterId: l.employeeId?._id || l.employeeId,
+          title: `${l.leaveType || 'Leave'} (${l.totalDays || 1} day(s): ${l.reason || 'Personal'})`,
+          submittedDate: l.createdAt,
+          status: l.status,
+        }));
+      }
+      if (!type || type === 'all' || type === 'reimbursement') {
+        const { Reimbursement } = require('../../shared/models/reimbursement.model');
+        const pendingClaims = await Reimbursement.find({ isArchived: false, status: 'pending' }).populate('employeeId', 'firstName lastName').lean();
+        pendingClaims.forEach((r: any) => results.push({
+          _id: r._id,
+          type: 'reimbursement',
+          requesterName: `${r.employeeId?.firstName || 'Staff'} ${r.employeeId?.lastName || ''}`.trim(),
+          requesterId: r.employeeId?._id || r.employeeId,
+          title: `Claim for ₹${r.amount || 0} (${r.category || 'Expense'}: ${r.description || 'Receipt'})`,
+          submittedDate: r.createdAt,
+          status: r.status,
+        }));
+      }
+      res.json({ success: true, data: results });
     } catch { res.json({ success: true, data: [] }); }
   });
-  app.put('/api/approvals/:type/:id/approve', async (req: AuthRequest, res) => {
+
+  const handleApproval = async (req: AuthRequest, res: any, isApprove: boolean) => {
     try {
-      const { type, id } = req.params;
-      if (type === 'leave') {
+      const id = req.params.id;
+      const type = req.params.type;
+      
+      // Try finding in Leave first
+      if (type === 'leave' || !type) {
         const leave = await Leave.findById(id);
-        if (!leave) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND' } });
-        if (String(leave.employeeId) === String(req.user?.userId)) return res.status(403).json({ success: false, error: { code: 'SELF_APPROVAL', message: 'Cannot approve own leave' } });
-        leave.status = 'approved'; leave.approvedBy = req.user?.userId; leave.approvedAt = new Date();
-        await leave.save();
-        return res.json({ success: true, data: leave });
+        if (leave) {
+          if (String(leave.employeeId) === String(req.user?.userId)) {
+            return res.status(403).json({ success: false, error: { code: 'SELF_APPROVAL', message: 'Cannot approve own leave' } });
+          }
+          if (isApprove) {
+            leave.status = 'approved'; leave.approvedBy = req.user?.userId as any; leave.approvedAt = new Date();
+          } else {
+            leave.status = 'rejected'; leave.rejectionReason = req.body.comment || req.body.reason || 'Rejected';
+          }
+          await leave.save();
+          return res.json({ success: true, data: leave });
+        }
       }
-      res.json({ success: true, data: { message: 'Approved' } });
-    } catch (err: any) { res.status(400).json({ success: false, error: { code: 'ERROR', message: err.message } }); }
-  });
-  app.put('/api/approvals/:type/:id/reject', async (req: AuthRequest, res) => {
-    try {
-      const { type, id } = req.params;
-      if (type === 'leave') {
-        const leave = await Leave.findById(id);
-        if (!leave) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND' } });
-        leave.status = 'rejected'; leave.rejectionReason = req.body.reason || 'Rejected';
-        await leave.save();
-        return res.json({ success: true, data: leave });
+
+      // Try finding in Reimbursement
+      const { Reimbursement } = require('../../shared/models/reimbursement.model');
+      const claim = await Reimbursement.findById(id);
+      if (claim) {
+        if (String(claim.employeeId) === String(req.user?.userId)) {
+          return res.status(403).json({ success: false, error: { code: 'SELF_APPROVAL', message: 'Cannot approve own claim' } });
+        }
+        if (isApprove) {
+          claim.status = 'approved'; claim.approvedBy = req.user?.userId as any; claim.approvedAt = new Date();
+        } else {
+          claim.status = 'rejected'; claim.rejectionReason = req.body.comment || req.body.reason || 'Rejected';
+        }
+        await claim.save();
+        return res.json({ success: true, data: claim });
       }
-      res.json({ success: true, data: { message: 'Rejected' } });
-    } catch (err: any) { res.status(400).json({ success: false, error: { code: 'ERROR', message: err.message } }); }
-  });
+
+      return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Approval item not found' } });
+    } catch (err: any) {
+      res.status(400).json({ success: false, error: { code: 'ERROR', message: err.message } });
+    }
+  };
+
+  app.put('/api/approvals/:type/:id/approve', (req: AuthRequest, res) => handleApproval(req, res, true));
+  app.post('/api/approvals/:type/:id/approve', (req: AuthRequest, res) => handleApproval(req, res, true));
+  app.put('/api/approvals/:id/approve', (req: AuthRequest, res) => handleApproval(req, res, true));
+  app.post('/api/approvals/:id/approve', (req: AuthRequest, res) => handleApproval(req, res, true));
+
+  app.put('/api/approvals/:type/:id/reject', (req: AuthRequest, res) => handleApproval(req, res, false));
+  app.post('/api/approvals/:type/:id/reject', (req: AuthRequest, res) => handleApproval(req, res, false));
+  app.put('/api/approvals/:id/reject', (req: AuthRequest, res) => handleApproval(req, res, false));
+  app.post('/api/approvals/:id/reject', (req: AuthRequest, res) => handleApproval(req, res, false));
 
   // === Inventory View (Pharmacist) ===
   app.get('/api/inventory', async (req: AuthRequest, res) => {

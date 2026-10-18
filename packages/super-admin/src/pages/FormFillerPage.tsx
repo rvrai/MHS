@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import apiClient from '../api/client';
 import { ArrowLeft, Save, Printer, AlertTriangle } from 'lucide-react';
 
-interface RangeSet { gender?: string; minAge?: number; maxAge?: number; ageUnit?: string; normalMin: number; normalMax: number; }
-interface FormField { _id: string; order: number; label: string; fieldType: string; required: boolean; unit: string; unitDisplay?: string; options?: { label: string; value: any }[]; formulaExpression?: string; dependsOnFields?: string[]; rangeSets?: RangeSet[]; aboveRangeNote?: string; belowRangeNote?: string; inRangeNote?: string; alwaysShowNote?: string; }
+interface RangeSet { gender?: string; minAge?: number; maxAge?: number; ageUnit?: string; normalMin: number; normalMax: number; criticalMin?: number; criticalMax?: number; }
+interface FormField { _id: string; key?: string; order: number; label: string; fieldType: string; required: boolean; unit: string; unitDisplay?: string; options?: { label: string; value: any }[]; formulaExpression?: string; dependsOnFields?: string[]; rangeSets?: RangeSet[]; showWhen?: { fieldKey: string; operator: string; value?: any }; aboveRangeNote?: string; belowRangeNote?: string; inRangeNote?: string; alwaysShowNote?: string; criticalHighNote?: string; criticalLowNote?: string; referenceNotes?: { status: string; text: string; severity: string }[]; }
 interface FormTemplate { _id: string; name: string; type: 'clinical' | 'lab'; headerType: string; fields: FormField[]; }
 
 export default function FormFillerPage() {
@@ -25,26 +25,68 @@ export default function FormFillerPage() {
     (async () => { try { const res = await apiClient.get(`/dynamic-forms/${id}`); if (res.data.success) setTemplate(res.data.data); } catch { setError('Failed to load form'); } finally { setLoading(false); } })();
   }, [id]);
 
+  const keyToValue = useMemo(() => {
+    const m: Record<string, string> = {};
+    if (!template) return m;
+    template.fields.forEach(f => { if (f.key) m[f.key] = values[f._id] || ''; });
+    return m;
+  }, [values, template]);
+
+  const computedValues = useMemo(() => {
+    const out: Record<string, number | null> = {};
+    if (!template) return out;
+    template.fields.forEach(f => {
+      if (f.fieldType === 'formula' && f.formulaExpression) {
+        try {
+          const expr = f.formulaExpression.replace(/\{([a-zA-Z0-9_]+)\}/g, (_m, k) => {
+            const v = parseFloat(keyToValue[k] ?? '');
+            return Number.isFinite(v) ? String(v) : '0';
+          });
+          const fn = new Function('Math', `"use strict"; return (${expr});`);
+          const r = fn(Math);
+          out[f._id] = typeof r === 'number' && Number.isFinite(r) ? Math.round(r * 100) / 100 : null;
+        } catch { out[f._id] = null; }
+      }
+    });
+    return out;
+  }, [keyToValue, template]);
+
+  const isVisible = (f: FormField) => {
+    if (!f.showWhen || !f.showWhen.fieldKey) return true;
+    const raw = keyToValue[f.showWhen.fieldKey];
+    const op = f.showWhen.operator || 'equals';
+    switch (op) {
+      case 'not_empty': return raw !== undefined && raw !== null && raw !== '';
+      case 'empty': return raw === undefined || raw === null || raw === '';
+      case 'equals': return String(raw ?? '') === String(f.showWhen.value ?? '');
+      case 'not_equals': return String(raw ?? '') !== String(f.showWhen.value ?? '');
+      default: return true;
+    }
+  };
+
   useEffect(() => {
     if (!template) return;
     const newWarnings: Record<string, string> = {};
     template.fields.forEach(f => {
-      const val = values[f._id] ? parseFloat(values[f._id]) : NaN;
+      const rawVal = f.fieldType === 'formula' ? (computedValues[f._id]?.toString() ?? '') : values[f._id];
+      const val = parseFloat(rawVal);
       if (!isNaN(val) && f.rangeSets && f.rangeSets.length > 0) {
         const applicableRange = f.rangeSets.find(rs => {
           const genderMatch = !rs.gender || rs.gender === 'all' || rs.gender === patientGender;
-          const ageMatch = !patientAge || (!rs.minAge || patientAge >= rs.minAge) && (!rs.maxAge || patientAge <= rs.maxAge);
+          const ageMatch = !patientAge || ((!rs.minAge || patientAge >= rs.minAge) && (!rs.maxAge || patientAge <= rs.maxAge));
           return genderMatch && ageMatch;
         });
         if (applicableRange) {
-          if (val < applicableRange.normalMin) newWarnings[f._id] = 'below_range';
+          if (applicableRange.criticalMin != null && val < applicableRange.criticalMin) newWarnings[f._id] = 'critical_low';
+          else if (applicableRange.criticalMax != null && val > applicableRange.criticalMax) newWarnings[f._id] = 'critical_high';
+          else if (val < applicableRange.normalMin) newWarnings[f._id] = 'below_range';
           else if (val > applicableRange.normalMax) newWarnings[f._id] = 'above_range';
           else newWarnings[f._id] = 'in_range';
         }
       }
     });
     setFieldWarnings(newWarnings);
-  }, [values, template, patientAge, patientGender]);
+  }, [values, computedValues, template, patientAge, patientGender]);
 
   const renderUnit = (f: FormField) => {
     if (!f.unit) return null;
@@ -56,6 +98,12 @@ export default function FormFillerPage() {
   const getNote = (f: FormField): { text: string; severity: string } | null => {
     const w = fieldWarnings[f._id];
     if (f.alwaysShowNote) return { text: f.alwaysShowNote, severity: 'info' };
+    if (f.referenceNotes && f.referenceNotes.length > 0) {
+      const match = f.referenceNotes.find(n => n.status === w) || f.referenceNotes.find(n => n.status === 'always');
+      if (match?.text) return { text: match.text, severity: match.severity || 'info' };
+    }
+    if (w === 'critical_high' && f.criticalHighNote) return { text: f.criticalHighNote, severity: 'critical' };
+    if (w === 'critical_low' && f.criticalLowNote) return { text: f.criticalLowNote, severity: 'critical' };
     if (w === 'above_range' && f.aboveRangeNote) return { text: f.aboveRangeNote, severity: 'warning' };
     if (w === 'below_range' && f.belowRangeNote) return { text: f.belowRangeNote, severity: 'critical' };
     if (w === 'in_range' && f.inRangeNote) return { text: f.inRangeNote, severity: 'info' };
@@ -108,7 +156,7 @@ export default function FormFillerPage() {
       <div className="glass-light rounded-xl p-6 border border-glass-border">
         <h2 className="text-lg font-semibold text-white mb-4">Form Fields</h2>
         <div className="space-y-4">
-          {template.fields.map(f => {
+          {template.fields.filter(f => isVisible(f)).map(f => {
             const w = fieldWarnings[f._id];
             const isOut = w && w !== 'in_range';
             const note = getNote(f);
@@ -127,7 +175,9 @@ export default function FormFillerPage() {
                 ) : f.fieldType === 'radio' ? (
                   <div className="flex gap-4">{opt.map((o: string, i: number) => (<label key={i} className="flex items-center gap-1.5 text-sm text-gray-300"><input type="radio" name={f._id} value={o} checked={values[f._id] === o} onChange={e => setValues({...values, [f._id]: e.target.value})} className="accent-blue-500" />{o}</label>))}</div>
                 ) : f.fieldType === 'formula' ? (
-                  <input type="text" readOnly className={`w-full bg-surface/50 border rounded-lg px-3 py-2 text-sm cursor-not-allowed ${isOut ? 'border-red-500/50 text-red-300 font-bold' : 'border-glass-border text-blue-400 font-mono'}`} />
+                  <input type="text" readOnly value={computedValues[f._id] ?? ''} className={`w-full bg-surface/50 border rounded-lg px-3 py-2 text-sm cursor-not-allowed ${isOut ? 'border-red-500/50 text-red-300 font-bold' : 'border-glass-border text-blue-400 font-mono'}`} />
+                ) : f.fieldType === 'textarea' ? (
+                  <textarea value={values[f._id] || ''} onChange={e => setValues({...values, [f._id]: e.target.value})} rows={3} className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 bg-[#1a1a2e] ${isOut ? 'border-red-500/50 text-red-300 font-bold' : 'border-glass-border text-white'}`} />
                 ) : (
                   <input type={f.fieldType === 'number' ? 'number' : 'text'} value={values[f._id] || ''} onChange={e => setValues({...values, [f._id]: e.target.value})} className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${isOut ? 'border-red-500/50 text-red-300 font-bold bg-[#1a1a2e]' : 'border-glass-border text-white bg-[#1a1a2e]'}`} />
                 )}

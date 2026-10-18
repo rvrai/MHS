@@ -1,9 +1,11 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../api/client';
+import { uploadBrandImage, BrandImage } from '../api/upload';
 import { ArrowLeft, Save, Building2, User, Eye, EyeOff, Upload, Image } from 'lucide-react';
 import ThemeSelect from '../components/ui/ThemeSelect';
 import ThemeInput from '../components/ui/ThemeInput';
+import ColorField from '../components/ui/ColorField';
 
 const TIMEZONES = ['Asia/Kolkata','Asia/Dubai','Asia/Singapore','Asia/Tokyo','Europe/London','Europe/Paris','Europe/Berlin','America/New_York','America/Chicago','America/Denver','America/Los_Angeles','Australia/Sydney','Pacific/Auckland','Africa/Cairo','Africa/Lagos','Africa/Nairobi'];
 const DATE_FORMATS = ['DD/MM/YYYY','MM/DD/YYYY','YYYY-MM-DD'];
@@ -27,13 +29,17 @@ export default function CreateOrgPage() {
   const [faviconFile, setFaviconFile] = useState<File|null>(null);
   const [logoPreview, setLogoPreview] = useState<string>('');
   const [faviconPreview, setFaviconPreview] = useState<string>('');
+  const [logoUrl, setLogoUrl] = useState<string>('');
+  const [faviconUrl, setFaviconUrl] = useState<string>('');
   const [codeManual, setCodeManual] = useState(false);
 
   const [form, setForm] = useState({
     name: '', code: '', ownerEmail: '', ownerFirstName: '', ownerLastName: '',
     ownerPhone: '', ownerPassword: '',
     subscriptionMode: 'monthly', rate: 5000,
-    primaryColor: '#3B82F6', secondaryColor: '#8B5CF6',
+    primaryColor: '#3B82F6', secondaryColor: '#8B5CF6', accentColor: '#06B6D4',
+    successColor: '#10B981', errorColor: '#EF4444', warningColor: '#F59E0B', pendingColor: '#6B7280',
+    backgroundColor: '#0A0E17', textPrimaryColor: '#F1F5F9', textSecondaryColor: '#94A3B8',
     timezone: 'Asia/Kolkata', dateFormat: 'DD/MM/YYYY', currency: 'INR', language: 'en',
     features: ['patients', 'appointments', 'clinicalNotes', 'prescriptions', 'billing', 'reports'] as string[],
   });
@@ -63,55 +69,25 @@ export default function CreateOrgPage() {
     }
   };
 
-  const uploadFile = async (file: File, orgCode: string, type: 'logo'|'favicon'): Promise<string> => {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('orgCode', orgCode);
-    formData.append('type', type);
-
-    const token = localStorage.getItem('sa_token');
-    const headers: Record<string,string> = {};
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-
-    const res = await fetch('/api/upload/organization-image', {
-      method: 'POST',
-      body: formData,
-      headers,
-    });
-    const json = await res.json();
-    if (!json.success) throw new Error(json.error?.message || 'Upload failed');
-    return json.data.url;
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true); setError(null); setUploadError(null);
     const finalCode = form.code.toUpperCase() || generateCode(form.name);
 
     try {
-      // Upload images first if selected, else use URL from input field
-      let logoUrl = ''; let faviconUrl = '';
-      if (logoFile) {
-        try {
-          logoUrl = await uploadFile(logoFile, finalCode, 'logo');
-        } catch (err: any) {
-          setUploadError(`Logo upload failed: ${err.message}`);
-          setLoading(false);
-          return;
-        }
-      } else if (logoPreview && !logoPreview.startsWith('blob:')) {
-        logoUrl = logoPreview;
-      }
-      if (faviconFile) {
-        try {
-          faviconUrl = await uploadFile(faviconFile, finalCode, 'favicon');
-        } catch (err: any) {
-          setUploadError(`Favicon upload failed: ${err.message}`);
-          setLoading(false);
-          return;
-        }
-      } else if (faviconPreview && !faviconPreview.startsWith('blob:')) {
-        faviconUrl = faviconPreview;
+      // Upload logo/favicon from a chosen file OR a pasted URL (both stored in S3/local)
+      let logoImage: BrandImage | null = null;
+      let faviconImage: BrandImage | null = null;
+      try {
+        if (logoFile) logoImage = await uploadBrandImage(logoFile, finalCode, 'logo');
+        else if (logoUrl.trim()) logoImage = await uploadBrandImage(logoUrl.trim(), finalCode, 'logo');
+
+        if (faviconFile) faviconImage = await uploadBrandImage(faviconFile, finalCode, 'favicon');
+        else if (faviconUrl.trim()) faviconImage = await uploadBrandImage(faviconUrl.trim(), finalCode, 'favicon');
+      } catch (err: any) {
+        setUploadError(`Image upload failed: ${err.message}`);
+        setLoading(false);
+        return;
       }
 
       await apiClient.post('/organizations', {
@@ -122,8 +98,10 @@ export default function CreateOrgPage() {
         subscription: { mode: form.subscriptionMode, rate: Number(form.rate) },
         features: form.features,
         settings: {
-          logo: logoUrl || null, favicon: faviconUrl || null,
-          primaryColor: form.primaryColor, secondaryColor: form.secondaryColor,
+          logo: logoImage, favicon: faviconImage,
+          primaryColor: form.primaryColor, secondaryColor: form.secondaryColor, accentColor: form.accentColor,
+          successColor: form.successColor, errorColor: form.errorColor, warningColor: form.warningColor, pendingColor: form.pendingColor,
+          backgroundColor: form.backgroundColor, textPrimaryColor: form.textPrimaryColor, textSecondaryColor: form.textSecondaryColor,
           timezone: form.timezone, dateFormat: form.dateFormat,
           currency: form.currency, language: form.language,
         },
@@ -206,8 +184,8 @@ export default function CreateOrgPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                 <label className="block text-sm text-text-secondary mb-1.5">Logo (URL or Upload)</label>
-                <ThemeInput type="url" value={logoPreview && !logoFile ? logoPreview : ''}
-                  onChange={e => setLogoPreview(e.target.value)} placeholder="https://example.com/logo.png" />
+                <ThemeInput type="url" value={logoUrl}
+                  onChange={e => setLogoUrl(e.target.value)} placeholder="https://example.com/logo.png" />
                 <div className="flex gap-2 items-center mt-2">
                   <button type="button" onClick={() => logoInputRef.current?.click()}
                     className="flex items-center gap-2 px-4 py-2 border border-glass-border rounded-lg text-gray-300 hover:text-white text-sm">
@@ -221,8 +199,8 @@ export default function CreateOrgPage() {
               </div>
               <div>
                 <label className="block text-sm text-text-secondary mb-1.5">Favicon (URL or Upload)</label>
-                <ThemeInput type="url" value={faviconPreview && !faviconFile ? faviconPreview : ''}
-                  onChange={e => setFaviconPreview(e.target.value)} placeholder="https://example.com/favicon.ico" />
+                <ThemeInput type="url" value={faviconUrl}
+                  onChange={e => setFaviconUrl(e.target.value)} placeholder="https://example.com/favicon.ico" />
                 <div className="flex gap-2 items-center mt-2">
                   <button type="button" onClick={() => faviconInputRef.current?.click()}
                     className="flex items-center gap-2 px-4 py-2 border border-glass-border rounded-lg text-gray-300 hover:text-white text-sm">
@@ -234,28 +212,16 @@ export default function CreateOrgPage() {
                   {faviconFile && <span className="text-xs text-text-tertiary truncate max-w-[120px]">{faviconFile.name}</span>}
                 </div>
               </div>
-              <div>
-                <label className="block text-sm text-text-secondary mb-1.5">Primary Color</label>
-                <div className="flex gap-2">
-                  <input type="color" value={form.primaryColor}
-                    onChange={e => setForm({...form, primaryColor: e.target.value})}
-                    className="w-10 h-10 rounded-lg border border-glass-border cursor-pointer bg-transparent" />
-                  <input type="text" value={form.primaryColor}
-                    onChange={e => setForm({...form, primaryColor: e.target.value})}
-                    className="flex-1 px-3 py-2 bg-bg-deep border border-glass-border rounded-lg text-text-primary text-sm font-mono focus:outline-none focus:border-primary/50" />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm text-text-secondary mb-1.5">Secondary Color</label>
-                <div className="flex gap-2">
-                  <input type="color" value={form.secondaryColor}
-                    onChange={e => setForm({...form, secondaryColor: e.target.value})}
-                    className="w-10 h-10 rounded-lg border border-glass-border cursor-pointer bg-transparent" />
-                  <input type="text" value={form.secondaryColor}
-                    onChange={e => setForm({...form, secondaryColor: e.target.value})}
-                    className="flex-1 px-3 py-2 bg-bg-deep border border-glass-border rounded-lg text-text-primary text-sm font-mono focus:outline-none focus:border-primary/50" />
-                </div>
-              </div>
+              <ColorField label="Primary Color" value={form.primaryColor} onChange={v => setForm({...form, primaryColor: v})} />
+              <ColorField label="Secondary Color" value={form.secondaryColor} onChange={v => setForm({...form, secondaryColor: v})} />
+              <ColorField label="Accent Color" value={form.accentColor} onChange={v => setForm({...form, accentColor: v})} />
+              <ColorField label="Success (Green)" value={form.successColor} onChange={v => setForm({...form, successColor: v})} />
+              <ColorField label="Error (Red)" value={form.errorColor} onChange={v => setForm({...form, errorColor: v})} />
+              <ColorField label="Processing (Yellow)" value={form.warningColor} onChange={v => setForm({...form, warningColor: v})} />
+              <ColorField label="Created / Not Processing (Gray)" value={form.pendingColor} onChange={v => setForm({...form, pendingColor: v})} />
+              <ColorField label="Background Color" value={form.backgroundColor} onChange={v => setForm({...form, backgroundColor: v})} />
+              <ColorField label="Text Primary (Titles)" value={form.textPrimaryColor} onChange={v => setForm({...form, textPrimaryColor: v})} />
+              <ColorField label="Text Secondary (Details)" value={form.textSecondaryColor} onChange={v => setForm({...form, textSecondaryColor: v})} />
             </div>
           </div>
 

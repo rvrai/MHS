@@ -5,6 +5,18 @@ import { z } from 'zod';
  * Tech Lead Condition #2: All POST/PUT/PATCH routes must use Zod validation.
  */
 
+/** Branding image — an S3 object `{ key, url }` or a plain URL string (backward compatible) */
+const brandImageSchema = z.union([
+  z.string().nullable(),
+  z.object({
+    key: z.string().nullable().optional(),
+    url: z.string().nullable().optional(),
+  }).nullable(),
+]).optional();
+
+/** Hex color (used for the editable per-org palette) */
+const hexColor = z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Must be a valid hex color').optional();
+
 /** Organization creation payload */
 export const createOrganizationSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters').max(200, 'Name must be under 200 characters'),
@@ -20,10 +32,18 @@ export const createOrganizationSchema = z.object({
   }),
   features: z.array(z.string()).optional(),
   settings: z.object({
-    logo: z.string().nullable().optional(),
-    favicon: z.string().nullable().optional(),
+    logo: brandImageSchema,
+    favicon: brandImageSchema,
     primaryColor: z.string().optional(),
     secondaryColor: z.string().optional(),
+    accentColor: z.string().optional(),
+    successColor: z.string().optional(),
+    errorColor: z.string().optional(),
+    warningColor: z.string().optional(),
+    pendingColor: z.string().optional(),
+    backgroundColor: z.string().optional(),
+    textPrimaryColor: z.string().optional(),
+    textSecondaryColor: z.string().optional(),
     timezone: z.string().optional(),
     dateFormat: z.string().optional(),
     currency: z.string().optional(),
@@ -37,10 +57,18 @@ export type CreateOrganizationInput = z.infer<typeof createOrganizationSchema>;
 export const updateOrganizationSchema = z.object({
   name: z.string().min(2).max(200).optional(),
   settings: z.object({
-    logo: z.string().nullable().optional(),
-    favicon: z.string().nullable().optional(),
-    primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Must be a valid hex color').optional(),
-    secondaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+    logo: brandImageSchema,
+    favicon: brandImageSchema,
+    primaryColor: hexColor,
+    secondaryColor: hexColor,
+    accentColor: hexColor,
+    successColor: hexColor,
+    errorColor: hexColor,
+    warningColor: hexColor,
+    pendingColor: hexColor,
+    backgroundColor: hexColor,
+    textPrimaryColor: hexColor,
+    textSecondaryColor: hexColor,
     timezone: z.string().optional(),
     dateFormat: z.enum(['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD']).optional(),
     currency: z.string().length(3).optional(),

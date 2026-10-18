@@ -91,3 +91,11 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Runtime uploads & generated artifacts
+server/resources/
+server/public/img/UNKNOWN/
+test-output/
+
+# Training dataset (large, not source code)
+.train/examples/

@@ -3,10 +3,10 @@ import DashboardShell from '../components/layout/DashboardShell';
 import apiClient from '../api/client';
 import { Clock, LogIn, LogOut, ChevronLeft, ChevronRight } from 'lucide-react';
 
-interface Record { _id: string; date: string; checkIn?: string; checkOut?: string; status: string; }
+interface AttendanceRecord { _id: string; date: string; checkIn?: string; checkOut?: string; status: string; }
 
 export default function AttendancePage() {
-  const [records, setRecords] = useState<Record[]>([]);
+  const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [month, setMonth] = useState(new Date().getMonth());

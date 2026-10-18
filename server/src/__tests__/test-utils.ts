@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { AuthRequest } from '../../shared/middleware/auth';
+import { AuthRequest } from '../shared/middleware/auth';
 
 /**
  * Creates a mock Express Request with AuthRequest properties.

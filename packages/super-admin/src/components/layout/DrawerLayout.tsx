@@ -3,14 +3,15 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../../store/auth';
 import {
   LayoutDashboard, Building2, Heart, ClipboardList, MessageSquare, FileText,
-  ChevronLeft, ChevronRight, LogOut, Menu, X,
+  LayoutTemplate, ChevronLeft, ChevronRight, LogOut, Menu, X,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, desc: 'Reports & Analytics' },
   { to: '/organisations', label: 'Organisations', icon: Building2, desc: 'Manage hospitals' },
+  { to: '/templates', label: 'Templates', icon: LayoutTemplate, desc: 'Drag & drop page builder' },
+  { to: '/report-templates', label: 'Report Templates', icon: FileText, desc: 'Header/Print layouts' },
   { to: '/health', label: 'Health', icon: Heart, desc: 'System status & APIs' },
-  { to: '/templates', label: 'Templates', icon: FileText, desc: 'Header/Print layouts' },
   { to: '/forms', label: 'Dynamic Forms', icon: ClipboardList, desc: 'Global form builder' },
   { to: '/interactions', label: 'Interactions', icon: MessageSquare, desc: 'Messages & requests' },
 ];
@@ -27,7 +28,7 @@ export default function DrawerLayout() {
   const sidebar = (
     <aside className={`${collapsed ? 'w-16' : 'w-60'} bg-deep border-r border-glass-border flex flex-col transition-all duration-300 flex-shrink-0 h-full`}>
       <div className="h-16 flex items-center justify-between px-4 border-b border-glass-border">
-        {!collapsed && <span className="text-lg font-bold text-white">MHS Super Admin</span>}
+        {!collapsed && <span className="text-lg font-bold brand-gradient-text">MHS Super Admin</span>}
         <button onClick={() => setCollapsed(!collapsed)} className="text-gray-400 hover:text-white p-1 hidden md:block">
           {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
         </button>
@@ -39,7 +40,7 @@ export default function DrawerLayout() {
           return (
             <button key={item.to} onClick={() => { navigate(item.to); setMobileOpen(false); }}
               className={`w-full flex items-center gap-3 px-4 py-3 text-sm transition-colors ${
-                active ? 'bg-blue-600/20 text-blue-400 border-r-2 border-blue-500' : 'text-gray-400 hover:text-white hover:bg-white/5'
+                active ? 'nav-active' : 'text-gray-400 hover:text-white hover:bg-white/5'
               }`}>
               <Icon size={18} />
               {!collapsed && (

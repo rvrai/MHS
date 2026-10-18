@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useOrgTheme } from '@mhs/shared';
 import ErrorBoundary from './components/ErrorBoundary';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
@@ -19,6 +20,7 @@ import ComparisonPage from './pages/ComparisonPage';
 import MedicalHistoryPage from './pages/MedicalHistoryPage';
 
 export default function App() {
+  useOrgTheme('staff_token');
   return (
     <BrowserRouter>
       <ErrorBoundary>

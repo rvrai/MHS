@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useOrgTheme } from '@mhs/shared';
 import ErrorBoundary from './components/ErrorBoundary';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
@@ -37,6 +38,7 @@ import PoliciesPage from './pages/hr-policies/PoliciesPage';
 import DataSharingPage from './pages/data-sharing/DataSharingPage';
 
 export default function App() {
+  useOrgTheme('admin_token');
   return (
     <BrowserRouter>
       <ErrorBoundary>

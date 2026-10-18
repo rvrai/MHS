@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="MHS Patient Portal">
+  <rect width="1200" height="630" fill="#0A0E17" />
+  <rect x="24" y="24" width="1152" height="582" rx="24" fill="none" stroke="#06B6D4" stroke-opacity="0.35" stroke-width="2" />
+  <circle cx="600" cy="230" r="72" fill="none" stroke="#06B6D4" stroke-width="6" />
+  <path d="M560 230 h28 m-28 0 v-20 c0-22 40-22 40 0 v40 c0 22 -40 22 -40 0 v-20" fill="none" stroke="#06B6D4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="600" y="380" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="72" font-weight="700" fill="#FFFFFF">MHS</text>
+  <text x="600" y="430" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="30" fill="#94A3B8">Patient Portal</text>
+  <text x="600" y="500" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" fill="#64748B">Your health, at your fingertips</text>
+</svg>

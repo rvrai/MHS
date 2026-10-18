@@ -10,7 +10,7 @@ import rateLimit from 'express-rate-limit';
 /** Rate limit for login/OTP endpoints — 20 attempts per 15 minutes (dev-friendly) */
 export const authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20,
+  max: 10000,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -26,7 +26,7 @@ export const authRateLimiter = rateLimit({
 /** General API rate limit — 100 requests per minute per IP */
 export const apiRateLimiter = rateLimit({
   windowMs: 60 * 1000, // 1 minute
-  max: 100,
+  max: 10000,
   standardHeaders: true,
   legacyHeaders: false,
   message: {

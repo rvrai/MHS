@@ -85,8 +85,8 @@ export default function PatientsPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="font-semibold">{p.firstName} {p.lastName}</h3>
-                    {p.hasCriticalAlert && <AlertTriangle size={16} className="text-red-400" title="Critical alert" />}
-                    {p.hasAnyAlert && !p.hasCriticalAlert && <AlertTriangle size={16} className="text-yellow-400" title="Alert" />}
+                    {p.hasCriticalAlert && <span title="Critical alert"><AlertTriangle size={16} className="text-red-400" /></span>}
+                    {p.hasAnyAlert && !p.hasCriticalAlert && <span title="Alert"><AlertTriangle size={16} className="text-yellow-400" /></span>}
                   </div>
                   <div className="flex items-center gap-3 text-sm text-gray-400 mt-0.5">
                     <span>{p.gender}</span>

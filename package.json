@@ -16,6 +16,8 @@
     "test": "turbo run test",
     "migrate": "node server/migrations/runner.js up",
     "migrate:down": "node server/migrations/runner.js down",
+    "start:monitor": "powershell -File scripts/start-with-monitor.ps1",
+    "stop": "powershell -File scripts/stop-all.ps1",
     "clean": "turbo run clean && rm -rf node_modules"
   },
   "devDependencies": {

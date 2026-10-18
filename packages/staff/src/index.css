@@ -2,6 +2,56 @@
 @tailwind components;
 @tailwind utilities;
 
+/* === Organization Theme Palette (CSS variables) ===
+   Defaults are overridden at runtime by applyOrgTheme() from GET /api/theme. */
+:root {
+  --color-primary: 59 130 246;
+  --color-primary-hover: 50 110 209;
+  --color-primary-muted: rgba(59, 130, 246, 0.15);
+  --color-secondary: 139 92 246;
+  --color-accent: 6 182 212;
+  --color-accent-hover: 5 155 180;
+  --color-accent-muted: rgba(6, 182, 212, 0.15);
+  --color-success: 16 185 129;
+  --color-success-hover: 14 157 110;
+  --color-success-muted: rgba(16, 185, 129, 0.15);
+  --color-error: 239 68 68;
+  --color-error-hover: 203 58 58;
+  --color-error-muted: rgba(239, 68, 68, 0.15);
+  --color-warning: 245 158 11;
+  --color-warning-hover: 208 134 9;
+  --color-warning-muted: rgba(245, 158, 11, 0.15);
+  --color-pending: 107 114 128;
+  --color-pending-hover: 91 97 109;
+  --color-pending-muted: rgba(107, 114, 128, 0.15);
+  --color-bg: 10 14 23;
+  --color-text-primary: 241 245 249;
+  --color-text-secondary: 148 163 184;
+}
+
+.brand-gradient {
+  background: linear-gradient(135deg, rgb(var(--color-primary)), rgb(var(--color-secondary)));
+}
+
+.brand-gradient-text {
+  background: linear-gradient(135deg, rgb(var(--color-primary)), rgb(var(--color-secondary)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Glassmorphic surfaces — strong blur so the gradient glows show through */
+.glass-light,
+.glass-medium,
+.glass-heavy,
+.glass-card,
+.glass-card-light {
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+
 @layer base {
   * {
     margin: 0;
@@ -14,8 +64,15 @@
   }
 
   body {
-    @apply bg-bg-void text-text-primary antialiased;
+    @apply text-text-primary antialiased;
+    min-height: 100vh;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background:
+      radial-gradient(1200px 800px at 10% -10%, rgb(var(--color-primary) / 0.35), transparent 55%),
+      radial-gradient(1000px 700px at 100% 0%, rgb(var(--color-secondary) / 0.35), transparent 55%),
+      radial-gradient(900px 700px at 50% 110%, rgb(var(--color-accent) / 0.22), transparent 60%),
+      linear-gradient(165deg, #0a0e17 0%, #0e1424 45%, #131b2e 100%);
+    background-attachment: fixed;
   }
 
   ::-webkit-scrollbar {
@@ -45,6 +102,18 @@
     @apply bg-glass-light backdrop-blur-md border border-glass-border rounded-xl;
   }
 
+  .glass-light {
+    @apply bg-glass-light backdrop-blur-md border border-glass-border;
+  }
+
+  .glass-medium {
+    @apply bg-glass-medium backdrop-blur-md border border-glass-border;
+  }
+
+  .glass-heavy {
+    @apply bg-glass-heavy backdrop-blur-md border border-glass-border;
+  }
+
   .glass-input {
     @apply bg-bg-deep/60 border border-glass-border rounded-lg px-3 py-2.5 text-text-primary
            placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-success/30 focus:border-success/50
@@ -66,4 +135,151 @@
   .badge {
     @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
   }
+}
+
+/* ============================================================
+   GLASSMORPHIC DESIGN SYSTEM — global, applies to every element
+   ============================================================ */
+
+/* Richer aurora background (unlayered → overrides @layer base) */
+body {
+  background-image:
+    radial-gradient(1200px 800px at 10% -10%, rgb(var(--color-primary) / 0.34), transparent 55%),
+    radial-gradient(1000px 700px at 100% 0%, rgb(var(--color-secondary) / 0.34), transparent 55%),
+    radial-gradient(900px 700px at 50% 110%, rgb(var(--color-accent) / 0.22), transparent 60%),
+    radial-gradient(700px 480px at 16% 52%, rgb(var(--color-secondary) / 0.17), transparent 65%),
+    radial-gradient(640px 480px at 84% 46%, rgb(var(--color-accent) / 0.15), transparent 65%),
+    radial-gradient(820px 560px at 56% 16%, rgb(var(--color-primary) / 0.15), transparent 60%),
+    linear-gradient(rgb(var(--color-bg)), rgb(var(--color-bg)));
+  background-attachment: fixed;
+}
+
+/* App shell — let the gradient glow through */
+.bg-void,
+.bg-bg-void {
+  background-color: transparent;
+}
+
+/* Panels, sidebars, headers → frosted glass */
+.bg-deep,
+.bg-bg-deep,
+.bg-deep\/80,
+.bg-bg-deep\/80,
+.bg-deep\/90,
+.bg-bg-deep\/90 {
+  background-color: rgba(13, 18, 30, 0.52);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* Inputs & small surfaces → subtle glass */
+.bg-surface,
+.bg-bg-surface {
+  background-color: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px) saturate(130%);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
+}
+
+/* Primary action buttons → brand gradient */
+.bg-blue-600 {
+  background-image: linear-gradient(135deg, rgb(var(--color-primary)), rgb(var(--color-secondary)));
+  background-color: rgb(var(--color-primary));
+  box-shadow: 0 4px 18px rgb(var(--color-primary) / 0.35);
+  border: 1px solid rgb(255 255 255 / 0.12);
+}
+.bg-blue-600:hover {
+  filter: brightness(1.08);
+}
+
+/* Active navigation → gradient highlight */
+.nav-active {
+  background: linear-gradient(90deg, rgb(var(--color-primary) / 0.30), rgb(var(--color-secondary) / 0.20));
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgb(var(--color-primary) / 0.30);
+}
+
+/* Native form controls → glass (fallback; explicit bg-* classes win) */
+input,
+select,
+textarea {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.10);
+  color: #F1F5F9;
+}
+input[type="checkbox"],
+input[type="radio"],
+input[type="file"],
+input[type="color"],
+input[type="range"],
+input[type="button"],
+input[type="submit"] {
+  background-color: initial;
+  border-color: initial;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: rgb(var(--color-primary) / 0.55);
+  box-shadow: 0 0 0 3px rgb(var(--color-primary) / 0.18);
+  outline: none;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #64748B;
+}
+
+/* Gradient scrollbars */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgb(var(--color-primary) / 0.45), rgb(var(--color-secondary) / 0.45));
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgb(var(--color-primary) / 0.65), rgb(var(--color-secondary) / 0.65));
+  background-clip: padding-box;
+}
+
+/* Reusable glass utilities */
+.glass {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 1rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.glass-strong {
+  background: rgba(13, 18, 30, 0.60);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1rem;
+}
+.glass-gradient {
+  background: linear-gradient(135deg, rgb(var(--color-primary)), rgb(var(--color-secondary)));
+  color: #fff;
+  box-shadow: 0 8px 24px rgb(var(--color-primary) / 0.35);
+}
+
+/* Tables → frosted header */
+thead {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Themeable text colors — immediate (mirrors tailwind.config overrides) */
+.text-white,
+.text-text-primary {
+  color: rgb(var(--color-text-primary));
+}
+.text-text-secondary {
+  color: rgb(var(--color-text-secondary));
 }

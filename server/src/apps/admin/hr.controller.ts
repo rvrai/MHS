@@ -302,9 +302,9 @@ class HRController {
     try {
       const { employeeId, month, year, basicSalary, allowances, deductions } = req.body;
 
-      const totalAllowances = Object.values(allowances || {}).reduce((sum: number, v: any) => sum + (Number(v) || 0), 0);
-      const totalDeductions = Object.values(deductions || {}).reduce((sum: number, v: any) => sum + (Number(v) || 0), 0);
-      const netPayable = (basicSalary || 0) + totalAllowances - totalDeductions;
+      const totalAllowances: number = (Object.values(allowances || {}) as any[]).reduce((sum: number, v: any) => sum + (Number(v) || 0), 0);
+      const totalDeductions: number = (Object.values(deductions || {}) as any[]).reduce((sum: number, v: any) => sum + (Number(v) || 0), 0);
+      const netPayable = Number(basicSalary || 0) + totalAllowances - totalDeductions;
 
       const payroll = await Payroll.create({
         employeeId,

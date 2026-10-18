@@ -1,10 +1,12 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import apiClient from '../api/client';
+import { uploadBrandImage, BrandImage } from '../api/upload';
 import { useAuthStore } from '../store/auth';
 import { ArrowLeft, Save, Building2, User, Eye, EyeOff, Upload, Image } from 'lucide-react';
 import ThemeInput from '../components/ui/ThemeInput';
 import ThemeSelect from '../components/ui/ThemeSelect';
+import ColorField from '../components/ui/ColorField';
 
 interface OrgData {
   _id: string;
@@ -19,10 +21,13 @@ interface OrgData {
     emailHash?: string;
   };
   settings?: {
-    logo?: string | null;
-    favicon?: string | null;
+    logo?: string | { key?: string | null; url?: string | null } | null;
+    favicon?: string | { key?: string | null; url?: string | null } | null;
     primaryColor?: string;
     secondaryColor?: string;
+    backgroundColor?: string;
+    textPrimaryColor?: string;
+    textSecondaryColor?: string;
     timezone?: string;
     dateFormat?: string;
     currency?: string;
@@ -60,12 +65,22 @@ export default function EditOrgPage() {
   const [ownerPhone, setOwnerPhone] = useState('');
   const [ownerPassword, setOwnerPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [logo, setLogo] = useState('');
-  const [logoPreview, setLogoPreview] = useState('');
-  const [favicon, setFavicon] = useState('');
-  const [faviconPreview, setFaviconPreview] = useState('');
+  const [logo, setLogo] = useState<BrandImage | null>(null);
+  const [favicon, setFavicon] = useState<BrandImage | null>(null);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [faviconFile, setFaviconFile] = useState<File | null>(null);
+  const [logoUrl, setLogoUrl] = useState('');
+  const [faviconUrl, setFaviconUrl] = useState('');
   const [primaryColor, setPrimaryColor] = useState('#3B82F6');
   const [secondaryColor, setSecondaryColor] = useState('#8B5CF6');
+  const [accentColor, setAccentColor] = useState('#06B6D4');
+  const [successColor, setSuccessColor] = useState('#10B981');
+  const [errorColor, setErrorColor] = useState('#EF4444');
+  const [warningColor, setWarningColor] = useState('#F59E0B');
+  const [pendingColor, setPendingColor] = useState('#6B7280');
+  const [backgroundColor, setBackgroundColor] = useState('#0A0E17');
+  const [textPrimaryColor, setTextPrimaryColor] = useState('#F1F5F9');
+  const [textSecondaryColor, setTextSecondaryColor] = useState('#94A3B8');
   const [timezone, setTimezone] = useState('Asia/Kolkata');
   const [dateFormat, setDateFormat] = useState('DD/MM/YYYY');
   const [currency, setCurrency] = useState('INR');
@@ -91,12 +106,22 @@ export default function EditOrgPage() {
         setOwnerLastName(orgData.ownerUserId?.lastName || '');
         setOwnerEmail(orgData.ownerEmail || orgData.meta?.ownerEmail || '');
         setOwnerPhone('');
-        setLogo(orgData.settings?.logo || '');
-        setLogoPreview(orgData.settings?.logo || '');
-        setFavicon(orgData.settings?.favicon || '');
-        setFaviconPreview(orgData.settings?.favicon || '');
+        const l = orgData.settings?.logo;
+        const f = orgData.settings?.favicon;
+        setLogo(typeof l === 'string' ? { key: '', url: l } : (l?.url ? { key: l.key || '', url: l.url } : null));
+        setLogoUrl(typeof l === 'string' ? l : (l?.url || ''));
+        setFavicon(typeof f === 'string' ? { key: '', url: f } : (f?.url ? { key: f.key || '', url: f.url } : null));
+        setFaviconUrl(typeof f === 'string' ? f : (f?.url || ''));
         setPrimaryColor(orgData.settings?.primaryColor || '#3B82F6');
         setSecondaryColor(orgData.settings?.secondaryColor || '#8B5CF6');
+        setAccentColor(orgData.settings?.accentColor || '#06B6D4');
+        setSuccessColor(orgData.settings?.successColor || '#10B981');
+        setErrorColor(orgData.settings?.errorColor || '#EF4444');
+        setWarningColor(orgData.settings?.warningColor || '#F59E0B');
+        setPendingColor(orgData.settings?.pendingColor || '#6B7280');
+        setBackgroundColor(orgData.settings?.backgroundColor || '#0A0E17');
+        setTextPrimaryColor(orgData.settings?.textPrimaryColor || '#F1F5F9');
+        setTextSecondaryColor(orgData.settings?.textSecondaryColor || '#94A3B8');
         setTimezone(orgData.settings?.timezone || 'Asia/Kolkata');
         setDateFormat(orgData.settings?.dateFormat || 'DD/MM/YYYY');
         setCurrency(orgData.settings?.currency || 'INR');
@@ -109,35 +134,10 @@ export default function EditOrgPage() {
     }
   };
 
-  const uploadLocalFile = async (file: File, type: 'logo' | 'favicon'): Promise<string> => {
-    const fd = new FormData();
-    fd.append('file', file);
-    fd.append('orgCode', org?.code || 'ORG');
-    fd.append('type', type);
-
-    const saToken = localStorage.getItem('sa_token');
-    const headers: Record<string,string> = {};
-    if (saToken) headers['Authorization'] = `Bearer ${saToken}`;
-
-    const res = await fetch('/api/upload/organization-image', {
-      method: 'POST',
-      body: fd,
-      headers,
-    });
-    const json = await res.json();
-    if (!json.success) throw new Error(json.error?.message || 'Upload failed');
-    return json.data.url;
-  };
-
-  const handleFileUpload = async (file: File, type: 'logo' | 'favicon') => {
+  const handleFileChange = (type: 'logo' | 'favicon', file: File | null) => {
     setUploadError(null);
-    try {
-      const url = await uploadLocalFile(file, type);
-      if (type === 'logo') { setLogo(url); setLogoPreview(url); }
-      else { setFavicon(url); setFaviconPreview(url); }
-    } catch (err: any) {
-      setUploadError(err.message || `Failed to upload ${type}`);
-    }
+    if (type === 'logo') setLogoFile(file);
+    else setFaviconFile(file);
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -154,11 +154,29 @@ export default function EditOrgPage() {
       payload.ownerEmail = ownerEmail || undefined;
       payload.ownerPhone = ownerPhone || undefined;
 
+      // Resolve logo/favicon: upload a newly chosen file or a changed URL (stored in S3/local)
+      let logoImage = logo;
+      let faviconImage = favicon;
+      try {
+        if (logoFile) logoImage = await uploadBrandImage(logoFile, org?.code || 'ORG', 'logo');
+        else if (logoUrl.trim() && logoUrl.trim() !== logo?.url) logoImage = await uploadBrandImage(logoUrl.trim(), org?.code || 'ORG', 'logo');
+        else if (!logoUrl.trim()) logoImage = null;
+
+        if (faviconFile) faviconImage = await uploadBrandImage(faviconFile, org?.code || 'ORG', 'favicon');
+        else if (faviconUrl.trim() && faviconUrl.trim() !== favicon?.url) faviconImage = await uploadBrandImage(faviconUrl.trim(), org?.code || 'ORG', 'favicon');
+        else if (!faviconUrl.trim()) faviconImage = null;
+      } catch (err: any) {
+        setUploadError(err.message || 'Image upload failed');
+        setSaving(false);
+        return;
+      }
+
       payload.settings = {
-        logo: logo || null,
-        favicon: favicon || null,
-        primaryColor,
-        secondaryColor,
+        logo: logoImage,
+        favicon: faviconImage,
+        primaryColor, secondaryColor, accentColor,
+        successColor, errorColor, warningColor, pendingColor,
+        backgroundColor, textPrimaryColor, textSecondaryColor,
         timezone,
         dateFormat,
         currency,
@@ -169,6 +187,12 @@ export default function EditOrgPage() {
       if (data.success) {
         setSaveSuccess(true);
         setOrg({ ...org!, name, settings: payload.settings });
+        setLogo(logoImage);
+        setLogoUrl(logoImage?.url || '');
+        setFavicon(faviconImage);
+        setFaviconUrl(faviconImage?.url || '');
+        setLogoFile(null);
+        setFaviconFile(null);
         setTimeout(() => setSaveSuccess(false), 3000);
       }
     } catch (err: any) {
@@ -303,18 +327,13 @@ export default function EditOrgPage() {
                     <Upload className="w-4 h-4" />Choose File
                   </button>
                   <input ref={logoFileRef} type="file" accept="image/*" className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      setLogoPreview(URL.createObjectURL(file));
-                      handleFileUpload(file, 'logo');
-                    }} />
-                  {(logoPreview || logo) && <img src={logoPreview || logo || ''} alt="Logo preview" className="h-10 w-auto rounded" />}
+                    onChange={(e) => { handleFileChange('logo', e.target.files?.[0] || null); }} />
+                  {(logoFile || logoUrl || logo?.url) && <img src={logoFile ? URL.createObjectURL(logoFile) : (logoUrl || logo?.url || '')} alt="Logo preview" className="h-10 w-auto rounded" />}
                   {uploadError && <span className="text-xs text-yellow-400 truncate max-w-[120px]">{uploadError}</span>}
                 </div>
                 <div className="flex gap-2 items-center">
-                  <ThemeInput type="url" value={logo}
-                    onChange={e => { setLogo(e.target.value); setLogoPreview(e.target.value); }} placeholder="https://example.com/logo.png" />
+                  <ThemeInput type="url" value={logoUrl}
+                    onChange={e => setLogoUrl(e.target.value)} placeholder="https://example.com/logo.png" />
                   <span className="text-xs text-text-tertiary shrink-0">or paste URL</span>
                 </div>
               </div>
@@ -326,38 +345,25 @@ export default function EditOrgPage() {
                     <Image className="w-4 h-4" />Choose File
                   </button>
                   <input ref={faviconFileRef} type="file" accept="image/*" className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      setFaviconPreview(URL.createObjectURL(file));
-                      handleFileUpload(file, 'favicon');
-                    }} />
-                  {(faviconPreview || favicon) && <img src={faviconPreview || favicon || ''} alt="Favicon preview" className="h-6 w-6 rounded" />}
+                    onChange={(e) => { handleFileChange('favicon', e.target.files?.[0] || null); }} />
+                  {(faviconFile || faviconUrl || favicon?.url) && <img src={faviconFile ? URL.createObjectURL(faviconFile) : (faviconUrl || favicon?.url || '')} alt="Favicon preview" className="h-6 w-6 rounded" />}
                 </div>
                 <div className="flex gap-2 items-center">
-                  <ThemeInput type="url" value={favicon}
-                    onChange={e => { setFavicon(e.target.value); setFaviconPreview(e.target.value); }} placeholder="https://example.com/favicon.ico" />
+                  <ThemeInput type="url" value={faviconUrl}
+                    onChange={e => setFaviconUrl(e.target.value)} placeholder="https://example.com/favicon.ico" />
                   <span className="text-xs text-text-tertiary shrink-0">or paste URL</span>
                 </div>
               </div>
-              <div>
-                <label className="block text-sm text-text-secondary mb-1.5">Primary Color</label>
-                <div className="flex gap-2">
-                  <input type="color" value={primaryColor} onChange={e => setPrimaryColor(e.target.value)}
-                    className="w-10 h-10 rounded-lg border border-glass-border cursor-pointer bg-transparent" />
-                  <input type="text" value={primaryColor} onChange={e => setPrimaryColor(e.target.value)} placeholder="#3B82F6"
-                    className="flex-1 px-3 py-2 bg-[#1a1a2e] border border-glass-border rounded-lg text-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm text-text-secondary mb-1.5">Secondary Color</label>
-                <div className="flex gap-2">
-                  <input type="color" value={secondaryColor} onChange={e => setSecondaryColor(e.target.value)}
-                    className="w-10 h-10 rounded-lg border border-glass-border cursor-pointer bg-transparent" />
-                  <input type="text" value={secondaryColor} onChange={e => setSecondaryColor(e.target.value)} placeholder="#8B5CF6"
-                    className="flex-1 px-3 py-2 bg-[#1a1a2e] border border-glass-border rounded-lg text-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
-                </div>
-              </div>
+              <ColorField label="Primary Color" value={primaryColor} onChange={setPrimaryColor} />
+              <ColorField label="Secondary Color" value={secondaryColor} onChange={setSecondaryColor} />
+              <ColorField label="Accent Color" value={accentColor} onChange={setAccentColor} />
+              <ColorField label="Success (Green)" value={successColor} onChange={setSuccessColor} />
+              <ColorField label="Error (Red)" value={errorColor} onChange={setErrorColor} />
+              <ColorField label="Processing (Yellow)" value={warningColor} onChange={setWarningColor} />
+              <ColorField label="Created / Not Processing (Gray)" value={pendingColor} onChange={setPendingColor} />
+              <ColorField label="Background Color" value={backgroundColor} onChange={setBackgroundColor} />
+              <ColorField label="Text Primary (Titles)" value={textPrimaryColor} onChange={setTextPrimaryColor} />
+              <ColorField label="Text Secondary (Details)" value={textSecondaryColor} onChange={setTextSecondaryColor} />
             </div>
           </div>
 

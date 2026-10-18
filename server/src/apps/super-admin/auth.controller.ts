@@ -115,10 +115,10 @@ class SuperAdminAuthController {
         const userIdParam = template.parameters?.['super_admin_user_id'];
         const passwordParam = template.parameters?.['super_admin_password_hash'];
 
-        if (userIdParam?.defaultValue?.value && passwordParam?.defaultValue?.value) {
+        if ((userIdParam?.defaultValue as any)?.value && (passwordParam?.defaultValue as any)?.value) {
           return {
-            userId: userIdParam.defaultValue.value,
-            passwordHash: passwordParam.defaultValue.value,
+            userId: (userIdParam.defaultValue as any).value,
+            passwordHash: (passwordParam.defaultValue as any).value,
           };
         }
       } catch (error) {

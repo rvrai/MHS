@@ -3,10 +3,10 @@ import DashboardShell from '../../components/layout/DashboardShell';
 import apiClient from '../../api/client';
 import { Search, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 
-interface Record { _id:string; employeeName:string; date:string; checkIn?:string; checkOut?:string; status:string; }
+interface AttendanceRecord { _id:string; employeeName:string; date:string; checkIn?:string; checkOut?:string; status:string; }
 
 export default function AttendancePage() {
-  const [records, setRecords] = useState<Record[]>([]);
+  const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string|null>(null);
   const [search, setSearch] = useState('');
@@ -21,7 +21,7 @@ export default function AttendancePage() {
   const fetchRecords = useCallback(async()=>{try{setLoading(true);const params:any={page,limit:perPage,from:dateFrom,to:dateTo};if(search)params.search=search;const res=await apiClient.get('/hr/attendance',{params});if(res.data.success){setRecords(res.data.data||[]);setTotal(res.data.meta?.total||0)}}catch{setError('Failed to load')}finally{setLoading(false)}},[page,search,dateFrom,dateTo]);
   useEffect(()=>{fetchRecords()},[fetchRecords]);
 
-  const statusBadge = (s:string)=>{const colors:Record<string,string>={Present:'bg-green-500/20 text-green-400 border-green-500/30',Absent:'bg-red-500/20 text-red-400 border-red-500/30','Half-Day':'bg-yellow-500/20 text-yellow-400 border-yellow-500/30','On-Leave':'bg-blue-500/20 text-blue-400 border-blue-500/30'};return <span className={`px-2 py-0.5 text-xs rounded-full border ${colors[s]||'bg-gray-500/20 text-gray-400 border-gray-500/30'}`}>{s}</span>};
+  const statusBadge = (s:string)=>{const colors: {[key: string]: string}={Present:'bg-green-500/20 text-green-400 border-green-500/30',Absent:'bg-red-500/20 text-red-400 border-red-500/30','Half-Day':'bg-yellow-500/20 text-yellow-400 border-yellow-500/30','On-Leave':'bg-blue-500/20 text-blue-400 border-blue-500/30'};return <span className={`px-2 py-0.5 text-xs rounded-full border ${colors[s]||'bg-gray-500/20 text-gray-400 border-gray-500/30'}`}>{s}</span>};
   const totalPages = Math.ceil(total/perPage);
 
   return (<DashboardShell><div className="space-y-6">

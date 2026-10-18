@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../api/client';
 import { Save, Eye, Printer, Code, Layout, Plus, X, Copy, Check, FileText, ArrowLeft, Trash2 } from 'lucide-react';
+import { TEMPLATE_TYPES, templateTypeLabel } from '../features/report-templates/templateTypes';
 
 const VARIABLES = [
   { key: '${orgName}', label: 'Organization Name' },
@@ -243,6 +244,16 @@ const PRESETS = [
   },
 ];
 
+const PRESET_TYPE_MAP: Record<string, string> = {
+  'Classic Hospital Header': 'report',
+  'Billing / Receipt Header': 'billing',
+  'Prescription Pad Header': 'prescription',
+  'OPD Consultation Slip': 'opd',
+  'Discharge Summary Header': 'dischargeSummary',
+  'Minimal Lab Report': 'labReport',
+  'Lab Report with Barcode': 'labReport',
+};
+
 export default function TemplatesPage() {
   const navigate = useNavigate();
   const [templates, setTemplates] = useState<any[]>([]);
@@ -257,6 +268,7 @@ export default function TemplatesPage() {
   const [message, setMessage] = useState('');
   const previewRef = useRef<HTMLIFrameElement>(null);
   const [sortOrder, setSortOrder] = useState<'newest'|'oldest'|'name'>('newest');
+  const [filterType, setFilterType] = useState('all');
 
   const fetchTemplates = async () => {
     try { const res = await apiClient.get('/templates'); if (res.data.success) setTemplates(res.data.data || []); } catch {}
@@ -288,6 +300,7 @@ export default function TemplatesPage() {
                 htmlCode: preset.html,
                 cssCode: '',
                 variables: VARIABLES.map(v => v.key),
+                templateType: PRESET_TYPE_MAP[preset.name] || 'letterhead',
               });
               if (createRes.data.success) data.push(createRes.data.data);
             } catch {}
@@ -296,12 +309,32 @@ export default function TemplatesPage() {
         }
 
         setTemplates(data);
+        // Restore previously selected template so the "Edit in Builder" button
+        // persists when navigating back from the builder.
+        try {
+          const savedId = localStorage.getItem('reportTemplateSelectedId');
+          if (savedId) {
+            const tpl = data.find((t: any) => t._id === savedId);
+            if (tpl) {
+              setActiveTemplate(tpl);
+              setName(tpl.name || '');
+              setHtmlCode(tpl.content || '');
+              setCssCode(tpl.cssCode || '');
+              setShowPreview(true);
+            }
+          }
+        } catch {}
       } catch {} finally { setLoading(false); }
     })();
   }, []);
 
   const selectTemplate = (tpl: any) => {
-    navigate(`/templates/${tpl._id}/edit`);
+    setActiveTemplate(tpl);
+    setName(tpl.name || '');
+    setHtmlCode(tpl.content || '');
+    setCssCode(tpl.cssCode || '');
+    setShowPreview(true);
+    try { localStorage.setItem('reportTemplateSelectedId', tpl._id); } catch {}
   };
 
   const deleteTemplate = async (tpl: any) => {
@@ -322,8 +355,13 @@ export default function TemplatesPage() {
     return list;
   }, [templates, sortOrder]);
 
+  const filteredTemplates = useMemo(() => {
+    if (filterType === 'all') return sortedTemplates;
+    return sortedTemplates.filter(t => t.templateType === filterType);
+  }, [sortedTemplates, filterType]);
+
   const createNew = () => {
-    navigate('/templates/new');
+    navigate('/report-templates/new');
   };
 
   const applyPreset = (preset: typeof PRESETS[0]) => {
@@ -337,8 +375,7 @@ export default function TemplatesPage() {
     setHtmlCode(prev => prev + variable);
   };
 
-  const updatePreview = () => {
-    if (!previewRef.current) return;
+  const buildPreviewHtml = () => {
     const sampleData = {
       orgName: 'Sharma Hospital & Research Center',
       orgCode: 'SHRM001',
@@ -354,16 +391,11 @@ export default function TemplatesPage() {
       date: new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' }),
       reportTitle: 'LABORATORY REPORT',
     };
-    let rendered = htmlCode;
+    let rendered = htmlCode || '';
     Object.entries(sampleData).forEach(([key, value]) => {
       rendered = rendered.replace(new RegExp(`\\$\\{${key}\\}`, 'g'), value);
     });
-    const doc = previewRef.current!.contentDocument || previewRef.current!.contentWindow?.document;
-    if (doc) {
-      doc.open();
-      doc.write(`<!DOCTYPE html><html><head><style>body{font-family:Arial,sans-serif;margin:0;padding:20px;background:white}${cssCode}</style></head><body>${rendered}</body></html>`);
-      doc.close();
-    }
+    return `<!DOCTYPE html><html><head><style>body{font-family:Arial,sans-serif;margin:0;padding:20px;background:white}${cssCode || ''}</style></head><body>${rendered}</body></html>`;
   };
 
   const handleSave = async () => {
@@ -384,10 +416,10 @@ export default function TemplatesPage() {
   };
 
   const handlePrint = () => {
-    updatePreview();
+    if (!showPreview) setShowPreview(true);
     setTimeout(() => {
       if (previewRef.current?.contentWindow) previewRef.current.contentWindow.print();
-    }, 300);
+    }, 400);
   };
 
   return (
@@ -405,15 +437,20 @@ export default function TemplatesPage() {
               </button>
             ))}
           </div>
+          <select value={filterType} onChange={e => setFilterType(e.target.value)} className="mt-2 w-full bg-[#1a1a2e] border border-glass-border rounded px-2 py-1.5 text-white text-xs [&>option]:bg-[#0F1420]">
+            <option value="all">All types</option>
+            {TEMPLATE_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+          </select>
         </div>
         <div className="flex-1 overflow-y-auto py-2">
           {loading ? <div className="text-gray-500 text-sm text-center py-8">Loading...</div>
           : templates.length === 0 ? <div className="text-gray-500 text-sm text-center py-8">No templates yet</div>
-          : sortedTemplates.map(t => (
+          : filteredTemplates.map(t => (
             <div key={t._id} className="group flex items-center">
               <button onClick={() => selectTemplate(t)}
                 className={`flex-1 text-left px-4 py-3 text-sm transition-colors ${activeTemplate?._id === t._id ? 'bg-blue-600/20 text-blue-400 border-l-2 border-blue-500' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
                 <FileText className="w-3.5 h-3.5 inline mr-2"/>{t.name}
+                <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400">{templateTypeLabel(t.templateType)}</span>
               </button>
               <button onClick={() => deleteTemplate(t)} className="px-2 py-3 text-gray-600 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity" title="Delete template">
                 <Trash2 className="w-3.5 h-3.5"/>
@@ -432,9 +469,12 @@ export default function TemplatesPage() {
             {message && <span className="text-green-400 text-xs">{message}</span>}
           </div>
           <div className="flex items-center gap-2">
+            {activeTemplate && activeTemplate._id && activeTemplate._id !== 'new' && (
+              <button onClick={() => navigate(`/report-templates/${activeTemplate._id}/edit`, { state: { template: activeTemplate } })} className="flex items-center gap-1.5 px-3 py-1.5 text-xs border border-purple-500/40 text-purple-300 rounded-lg hover:bg-purple-500/10"><Layout className="w-3.5 h-3.5"/>Edit in Builder</button>
+            )}
             <button onClick={() => setShowPresets(!showPresets)} className="flex items-center gap-1.5 px-3 py-1.5 text-xs border border-glass-border rounded-lg text-gray-300 hover:text-white"><Layout className="w-3.5 h-3.5"/>Presets</button>
             <button onClick={() => setShowPreview(!showPreview)} className={`flex items-center gap-1.5 px-3 py-1.5 text-xs border rounded-lg ${showPreview ? 'bg-blue-600/20 text-blue-400 border-blue-500/30' : 'border-glass-border text-gray-300 hover:text-white'}`}><Eye className="w-3.5 h-3.5"/>Preview</button>
-            <button onClick={() => { if (previewRef.current?.contentWindow) previewRef.current.contentWindow.print(); else { updatePreview(); setTimeout(() => previewRef.current?.contentWindow?.print(), 200); } }} className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-green-600 text-white rounded-lg hover:bg-green-500"><Printer className="w-3.5 h-3.5"/>Print</button>
+            <button onClick={handlePrint} className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-green-600 text-white rounded-lg hover:bg-green-500"><Printer className="w-3.5 h-3.5"/>Print</button>
             <button onClick={handleSave} disabled={saving} className="flex items-center gap-1.5 px-4 py-1.5 text-xs bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-500 disabled:opacity-50"><Save className="w-3.5 h-3.5"/>{saving ? 'Saving...' : 'Save'}</button>
           </div>
         </div>
@@ -485,7 +525,7 @@ export default function TemplatesPage() {
                 <div className="h-8 bg-[#0F1420] border-b border-glass-border flex items-center px-3">
                   <span className="text-xs text-gray-400">Preview (sample data)</span>
                 </div>
-                <iframe ref={previewRef} className="flex-1 w-full bg-white" title="Preview" onLoad={updatePreview}/>
+                <iframe key={activeTemplate?._id || 'preview'} ref={previewRef} className="flex-1 w-full bg-white" title="Preview" srcDoc={buildPreviewHtml()}/>
               </div>
             )}
           </div>

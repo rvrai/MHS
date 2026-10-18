@@ -19,7 +19,7 @@ module.exports = {
       statements: 70,
     },
   },
-  setupFilesAfterSetup: [],
+  setupFilesAfterEnv: [],
   clearMocks: true,
   restoreMocks: true,
 };

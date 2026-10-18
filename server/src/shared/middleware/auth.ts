@@ -143,6 +143,6 @@ export function generateToken(payload: {
       impersonatedBy: payload.impersonatedBy || undefined,
     },
     config.jwt.secret,
-    { expiresIn: payload.expiresIn || config.jwt.accessExpiry, jwtid: crypto.randomUUID() }
+    { expiresIn: (payload.expiresIn || config.jwt.accessExpiry) as any, jwtid: crypto.randomUUID() }
   );
 }

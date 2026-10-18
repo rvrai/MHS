@@ -9,7 +9,6 @@ import { Schema, model } from 'mongoose';
 const auditLogSchema = new Schema({
   action: {
     type: String,
-    enum: ['create', 'read', 'update', 'delete', 'archive', 'impersonate', 'login', 'logout', 'export'],
     required: true,
   },
   collection: { type: String, required: true },

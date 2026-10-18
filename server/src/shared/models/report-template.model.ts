@@ -8,7 +8,7 @@ const reportTemplateSchema = new Schema({
   name: { type: String, required: true, trim: true, maxlength: 200 },
   templateType: {
     type: String,
-    enum: ['labReport', 'prescription', 'receipt', 'appointmentLetter', 'letterhead', 'dischargeSummary', 'clinicalNote'],
+    enum: ['report', 'labReport', 'billing', 'opd', 'appointmentLetter', 'prescription', 'receipt', 'letterhead', 'dischargeSummary', 'clinicalNote'],
     required: true,
   },
   isGlobal: { type: Boolean, default: false },

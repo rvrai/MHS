@@ -1,10 +1,11 @@
 import { createApp, startApp } from '../../shared/app';
 import { config } from '../../config/env';
-import { authMiddleware } from '../../shared/middleware/auth';
+import { authMiddleware, AuthRequest } from '../../shared/middleware/auth';
 import { tenantMiddleware } from '../../shared/middleware/tenant';
 import { archiveMiddleware } from '../../shared/middleware/archive';
 import { themeMiddleware, themeRoute } from '../../shared/middleware/theme';
 import { authRateLimiter } from '../../shared/middleware/rate-limiter';
+import { apiMonitorMiddleware } from '../../shared/middleware/api-monitor';
 import { adminAuthController } from './auth.controller';
 import { branchController } from './branch.controller';
 import { rbacController } from './rbac.controller';
@@ -52,6 +53,7 @@ const app = createApp('admin', (app) => {
 
   // === Protected Routes ===
   app.use(authMiddleware('admin'));
+  app.use(apiMonitorMiddleware('admin'));
   app.use(tenantMiddleware);
   app.use(archiveMiddleware);
   app.use(themeMiddleware);
@@ -112,7 +114,7 @@ const app = createApp('admin', (app) => {
       const employees = await Employee.find({ organizationId: req.user?.organizationId, isArchived: false }).select('firstName lastName position reportsTo department').lean();
       const tree = employees.filter((e: any) => !e.reportsTo);
       const map = new Map(employees.map((e: any) => [e._id.toString(), { ...e, children: [] as any[] }]));
-      employees.forEach((e: any) => { if (e.reportsTo) { const parent = map.get(e.reportsTo.toString()); if (parent) parent.children.push(map.get(e._id.toString())); } });
+      employees.forEach((e: any) => { if (e.reportsTo) { const parent: any = map.get(e.reportsTo.toString()); if (parent) parent.children.push(map.get(e._id.toString())); } });
       res.json({ success: true, data: tree.map((e: any) => map.get(e._id.toString()) || e) });
     } catch (err: any) { res.json({ success: true, data: [] }); }
   });

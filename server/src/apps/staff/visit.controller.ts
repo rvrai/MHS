@@ -78,7 +78,10 @@ class VisitController {
   async getVisit(req: AuthRequest, res: Response): Promise<void> {
     try {
       const visit = await Visit.findById(req.params.id).populate('patientId', 'firstName lastName dateOfBirth gender').lean();
-      if (!visit) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Visit not found' } });
+      if (!visit) {
+        res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Visit not found' } });
+        return;
+      }
 
       // Get previous visits for comparison
       const previousVisits = await Visit.find({

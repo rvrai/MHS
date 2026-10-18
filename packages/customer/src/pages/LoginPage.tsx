@@ -46,7 +46,7 @@ export default function LoginPage() {
           <form onSubmit={handleSendOTP} className="space-y-4">
             <div className="flex items-center gap-2 bg-surface border border-glass-border rounded-lg px-3 py-2.5">
               <Phone className="w-4 h-4 text-gray-500" />
-              <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} required placeholder="Enter phone number" className="flex-1 bg-transparent text-white text-sm placeholder-gray-500 focus:outline-none" />
+              <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} required autoComplete="tel" placeholder="Enter phone number" className="flex-1 bg-transparent text-white text-sm placeholder-gray-500 focus:outline-none" />
             </div>
             <button type="submit" disabled={loading} className="w-full flex items-center justify-center gap-2 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-500 disabled:opacity-50 text-sm">
               <Send className="w-4 h-4" />{loading ? 'Sending...' : 'Send OTP'}
@@ -56,7 +56,7 @@ export default function LoginPage() {
           <form onSubmit={handleVerifyOTP} className="space-y-4">
             <div className="flex items-center gap-2 bg-surface border border-glass-border rounded-lg px-3 py-2.5">
               <Key className="w-4 h-4 text-gray-500" />
-              <input type="text" value={otp} onChange={e => setOtp(e.target.value)} required placeholder="Enter 6-digit OTP" maxLength={6} className="flex-1 bg-transparent text-white text-sm placeholder-gray-500 focus:outline-none" />
+              <input type="text" value={otp} onChange={e => setOtp(e.target.value)} required autoComplete="one-time-code" placeholder="Enter 6-digit OTP" maxLength={6} className="flex-1 bg-transparent text-white text-sm placeholder-gray-500 focus:outline-none" />
             </div>
             <button type="submit" disabled={loading} className="w-full flex items-center justify-center gap-2 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-500 disabled:opacity-50 text-sm">
               <LogIn className="w-4 h-4" />{loading ? 'Verifying...' : 'Verify OTP'}

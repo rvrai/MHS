@@ -1,17 +1,21 @@
 import { createApp, startApp } from '../../shared/app';
 import { config } from '../../config/env';
 import multer from 'multer';
-import path from 'path';
-import fs from 'fs';
-import { authMiddleware } from '../../shared/middleware/auth';
+import { authMiddleware, AuthRequest } from '../../shared/middleware/auth';
 import { tenantMiddleware } from '../../shared/middleware/tenant';
 import { archiveMiddleware } from '../../shared/middleware/archive';
 import { authRateLimiter } from '../../shared/middleware/rate-limiter';
+import { apiMonitorMiddleware } from '../../shared/middleware/api-monitor';
+import { apiMonitor } from '../../shared/services/api-monitor.service';
 import { superAdminAuthController } from './auth.controller';
 import { organizationController } from './organization.controller';
 import { impersonationService } from '../../shared/services/impersonation.service';
 import { User } from '../../shared/models/user.model';
 import { Organization } from '../../shared/models/organization.model';
+import { PageTemplate } from '../../shared/models/page-template.model';
+import { seedReportTemplates } from '../../shared/seeds/report-templates.seed';
+import { seedDynamicForms } from '../../shared/seeds/dynamic-forms.seed';
+import { storageService } from '../../shared/services/storage.service';
 
 /**
  * Super Admin Panel — Express Application (port 3001)
@@ -41,31 +45,52 @@ const app = createApp('super-admin', (app) => {
 
   // All routes below require Super Admin authentication
   app.use(authMiddleware('super-admin'));
+  app.use(apiMonitorMiddleware('super-admin'));
   app.use(archiveMiddleware);
   app.use(tenantMiddleware); // SA bypasses orgId filter
 
-  // === File Upload for Organization Images ===
-  const storage = multer.diskStorage({
-    destination: (req: any, file, cb) => {
-      const orgCode = req.body.orgCode || 'UNKNOWN';
-      const type = req.body.type === 'favicon' ? 'favicon' : 'logo';
-      const dir = `public/img/${orgCode}/${type}`;
-      fs.mkdirSync(dir, { recursive: true });
-      cb(null, dir);
-    },
-    filename: (req: any, file, cb) => {
-      const orgCode = req.body.orgCode || 'UNKNOWN';
-      const type = req.body.type === 'favicon' ? 'favicon' : 'logo';
-      const ext = path.extname(file.originalname);
-      cb(null, `${orgCode}_${type}_${Date.now()}${ext}`);
-    },
-  });
-  const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } });
+  // === File Upload for Organization Images (S3-compatible storage) ===
+  // Accepts a multipart file OR a JSON { url } (fetched server-side), uploads to
+  // S3 (or local disk fallback) under organizations/{orgKey}/{type}/{uuid}.ext,
+  // and returns { key, url } for persistence.
+  const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
 
-  app.post('/api/upload/organization-image', upload.single('file'), (req: any, res) => {
-    if (!req.file) return res.status(400).json({ success: false, error: { message: 'No file uploaded' } });
-    const url = `/${req.file.path.replace(/\\/g, '/')}`;
-    res.json({ success: true, data: { url, filename: req.file.filename } });
+  app.post('/api/upload/organization-image', upload.single('file'), async (req: any, res) => {
+    try {
+      const orgKey = String(req.body.orgKey || req.body.orgCode || '').trim();
+      const type: 'logo' | 'favicon' = req.body.type === 'favicon' ? 'favicon' : 'logo';
+      if (!orgKey) {
+        return res.status(400).json({ success: false, error: { message: 'Organization key is required' } });
+      }
+
+      let buffer: Buffer;
+      let fileName: string;
+      let mimeType: string;
+
+      if (req.file) {
+        buffer = req.file.buffer;
+        fileName = req.file.originalname;
+        mimeType = req.file.mimetype;
+      } else if (req.body.url) {
+        const sourceUrl = String(req.body.url);
+        const remote = await fetch(sourceUrl);
+        if (!remote.ok) {
+          return res.status(400).json({ success: false, error: { message: `Failed to fetch URL (${remote.status})` } });
+        }
+        const contentType = remote.headers.get('content-type') || 'application/octet-stream';
+        mimeType = contentType.split(';')[0].trim();
+        buffer = Buffer.from(await remote.arrayBuffer());
+        const parsedPath = new URL(sourceUrl).pathname;
+        fileName = decodeURIComponent(parsedPath.split('/').pop() || 'image');
+      } else {
+        return res.status(400).json({ success: false, error: { message: 'No file or URL provided' } });
+      }
+
+      const stored = await storageService.upload({ orgKey, category: type, fileName, mimeType, buffer });
+      res.json({ success: true, data: stored });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: { message: err?.message || 'Upload failed' } });
+    }
   });
 
   // === Organization Routes ===
@@ -104,6 +129,37 @@ const app = createApp('super-admin', (app) => {
   app.post('/api/organizations/:id/impersonate', (req, res) =>
     organizationController.impersonateOwner(req as any, res)
   );
+
+  // === Page Templates (Website Builder) ===
+  app.get('/api/page-templates', async (_req, res) => {
+    const templates = await PageTemplate.find({ isArchived: false }).sort({ updatedAt: -1 }).lean();
+    res.json({ success: true, data: templates });
+  });
+
+  app.get('/api/page-templates/:id', async (req, res) => {
+    const t = await PageTemplate.findById(req.params.id).lean();
+    if (!t) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Template not found' } });
+    res.json({ success: true, data: t });
+  });
+
+  app.post('/api/page-templates', async (req: any, res) => {
+    const { name, blocks, seoTitle, seoDescription, slug, status } = req.body || {};
+    if (!name) return res.status(400).json({ success: false, error: { code: 'VALIDATION_ERROR', message: 'Name is required' } });
+    const t = await PageTemplate.create({ name, blocks: blocks || [], seoTitle, seoDescription, slug, status, createdBy: req.user?.userId });
+    res.status(201).json({ success: true, data: t });
+  });
+
+  app.put('/api/page-templates/:id', async (req: any, res) => {
+    const { name, blocks, seoTitle, seoDescription, slug, status } = req.body || {};
+    const t = await PageTemplate.findByIdAndUpdate(req.params.id, { name, blocks: blocks || [], seoTitle, seoDescription, slug, status }, { new: true }).lean();
+    if (!t) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Template not found' } });
+    res.json({ success: true, data: t });
+  });
+
+  app.delete('/api/page-templates/:id', async (req, res) => {
+    await PageTemplate.findByIdAndDelete(req.params.id);
+    res.json({ success: true, data: { message: 'Deleted' } });
+  });
 
   // Per-organization staff listing
   app.get('/api/organizations/:id/staff', async (req, res) => {
@@ -149,7 +205,7 @@ const app = createApp('super-admin', (app) => {
   });
 
   // Impersonate as staff
-  app.post('/api/staff/:id/impersonate', async (req, res) => {
+  app.post('/api/staff/:id/impersonate', async (req: AuthRequest, res) => {
     try {
       const targetUser = await User.findById(req.params.id);
       if (!targetUser) return res.status(404).json({ success: false, error: { message: 'Staff not found' } });
@@ -169,7 +225,7 @@ const app = createApp('super-admin', (app) => {
   });
 
   // Impersonate as customer
-  app.post('/api/customers/:id/impersonate', async (req, res) => {
+  app.post('/api/customers/:id/impersonate', async (req: AuthRequest, res) => {
     try {
       const targetUser = await User.findById(req.params.id);
       if (!targetUser) return res.status(404).json({ success: false, error: { message: 'Customer not found' } });
@@ -196,6 +252,15 @@ const app = createApp('super-admin', (app) => {
     } catch { res.json({ success: true, data: [] }); }
   });
 
+  app.get('/api/templates/:id', async (req, res) => {
+    try {
+      const { ReportTemplate } = await import('../../shared/models/report-template.model');
+      const template = await ReportTemplate.findById(req.params.id).lean();
+      if (!template) return res.status(404).json({ success: false, error: { message: 'Template not found' } });
+      res.json({ success: true, data: template });
+    } catch (err: any) { res.status(400).json({ success: false, error: { message: err.message } }); }
+  });
+
   app.post('/api/templates', async (req, res) => {
     try {
       const { ReportTemplate } = await import('../../shared/models/report-template.model');
@@ -216,6 +281,7 @@ const app = createApp('super-admin', (app) => {
       const { ReportTemplate } = await import('../../shared/models/report-template.model');
       const update: any = {};
       if (req.body.name) update.name = req.body.name;
+      if (req.body.templateType) update.templateType = req.body.templateType;
       if (req.body.htmlCode || req.body.content) update.content = req.body.htmlCode || req.body.content;
       if (req.body.cssCode) update.cssCode = req.body.cssCode;
       if (req.body.variables) update.variables = req.body.variables;
@@ -232,6 +298,32 @@ const app = createApp('super-admin', (app) => {
       res.json({ success: true, data: { message: 'Template deleted' } });
     } catch (err: any) { res.status(400).json({ success: false, error: { message: err.message } }); }
   });
+
+  // One-time migration: assign proper report types to seeded templates so each
+  // report kind (Lab Report / Billing / OPD / Appointment …) gets its header.
+  const TEMPLATE_TYPE_BY_NAME: Record<string, string> = {
+    'Classic Hospital Header': 'report',
+    'Billing / Receipt Header': 'billing',
+    'Prescription Pad Header': 'prescription',
+    'OPD Consultation Slip': 'opd',
+    'Discharge Summary Header': 'dischargeSummary',
+    'Minimal Lab Report': 'labReport',
+    'Lab Report with Barcode': 'labReport',
+  };
+  (async () => {
+    try {
+      const { ReportTemplate } = await import('../../shared/models/report-template.model');
+      const templates = await ReportTemplate.find({ templateType: 'letterhead' }).select('name');
+      for (const t of templates) {
+        const type = TEMPLATE_TYPE_BY_NAME[t.name];
+        if (type) await ReportTemplate.updateOne({ _id: t._id }, { templateType: type });
+      }
+      // Seed 100 realistic report templates (10 per type) idempotently by name.
+      await seedReportTemplates();
+      // Seed lab + clinical dynamic forms (ranges, formulas, notes).
+      await seedDynamicForms();
+    } catch { /* non-blocking */ }
+  })();
 
   // === Dynamic Forms (Global) ===
   app.get('/api/dynamic-forms', async (_req, res) => {
@@ -290,20 +382,8 @@ const app = createApp('super-admin', (app) => {
   // === Medical Dictionaries (Global) ===
   app.get('/api/dictionaries', async (_req, res) => {
     try {
-      const { Dictionary } = await import('../../shared/models/organization.model');
-      const { Organization } = await import('../../shared/models/organization.model');
-      // Dictionary entries are stored inline in org model; for global view, fetch all
-      // Use a simpler approach — query from a dedicated collection if it exists
-      const entries: any[] = [];
-      const orgs = await Organization.find({ isArchived: false }).select('_id name').lean();
-      for (const org of orgs) {
-        const orgDicts = await Organization.findById(org._id).select('dictionaries').lean();
-        if (orgDicts?.dictionaries) {
-          for (const d of orgDicts.dictionaries as any[]) {
-            entries.push({ ...d, organizationId: org._id, organizationName: org.name });
-          }
-        }
-      }
+      const { DictionaryEntry } = await import('../../shared/models/dictionary.model');
+      const entries = await DictionaryEntry.find({ isArchived: false }).lean();
       res.json({ success: true, data: entries, meta: { total: entries.length } });
     } catch {
       res.json({ success: true, data: [], meta: { total: 0 } });
@@ -429,6 +509,43 @@ async function runBillingCron() {
     billingCronRunning = false;
   }
 }
+
+  // === API Monitor / Health Routes ===
+
+  // Get all API endpoints with hit stats (aggregated)
+  app.get('/api/health/endpoints', (req: AuthRequest, res) => {
+    const stats = apiMonitor.getEndpointStats();
+    res.json({ success: true, data: stats });
+  });
+
+  // Get paginated API hit log
+  app.get('/api/health/hits', (req: AuthRequest, res) => {
+    const { panel, path, method, statusCode, hasError, page, perPage } = req.query as any;
+    const result = apiMonitor.query({
+      panel,
+      path,
+      method,
+      statusCode: statusCode ? parseInt(statusCode) : undefined,
+      hasError: hasError === 'true',
+      page: page ? parseInt(page) : 1,
+      perPage: perPage ? parseInt(perPage) : 20,
+    });
+    res.json({ success: true, ...result });
+  });
+
+  // Get panel-level summary
+  app.get('/api/health/panels', (req: AuthRequest, res) => {
+    const summary = apiMonitor.getPanelSummary();
+    res.json({ success: true, data: summary });
+  });
+
+  // Clear monitor data
+  app.delete('/api/health/hits', (req: AuthRequest, res) => {
+    apiMonitor.clear();
+    res.json({ success: true, data: { message: 'Monitor data cleared' } });
+  });
+
+  // === Billing Cron ===
 
 // Run billing cron every hour (check daily)
 setInterval(runBillingCron, 60 * 60 * 1000);

@@ -90,7 +90,7 @@ const userSchema = new Schema(
 );
 
 // Indexes
-userSchema.index({ organizationId: 1, userType: 1, isArchived: false });
+userSchema.index({ organizationId: 1, userType: 1, isArchived: 1 });
 userSchema.index({ organizationId: 1, emailHash: 1 });
 userSchema.index({ organizationId: 1, phoneHash: 1 });
 userSchema.index({ firstName: 'text', lastName: 'text' });

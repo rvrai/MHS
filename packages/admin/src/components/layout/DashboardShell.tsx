@@ -62,7 +62,7 @@ export default function DashboardShell({ children }: DashboardShellProps) {
       >
         {/* Logo */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-glass-border">
-          {!collapsed && <span className="text-lg font-bold text-white">MHS Admin</span>}
+          {!collapsed && <span className="text-lg font-bold brand-gradient-text">MHS Admin</span>}
           <button
             onClick={() => setCollapsed(!collapsed)}
             className="text-gray-400 hover:text-white p-1"
@@ -82,7 +82,7 @@ export default function DashboardShell({ children }: DashboardShellProps) {
                 onClick={() => navigate(item.to)}
                 className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
                   isActive
-                    ? 'bg-blue-600/20 text-blue-400 border-r-2 border-blue-500'
+                    ? 'nav-active'
                     : 'text-gray-400 hover:text-white hover:bg-white/5'
                 }`}
               >

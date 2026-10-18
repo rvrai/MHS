@@ -29,6 +29,9 @@ export function createApp(panelName: string, routes: (app: Application) => void)
       },
     },
     crossOriginEmbedderPolicy: false,
+    // Allow cross-origin loading of static resources (logos/images) across panels
+    // (frontends on :5173-:5177 load images served by backends on :3001-:3004).
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
     hsts: {
       maxAge: 31536000, // 1 year
       includeSubDomains: true,
@@ -37,7 +40,7 @@ export function createApp(panelName: string, routes: (app: Application) => void)
   }));
   // Rate limiting will be applied per-route using express-rate-limit in production
   app.use(cors({
-    origin: config.cors.origins,
+    origin: config.cors.origins as any,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
@@ -54,6 +57,8 @@ export function createApp(panelName: string, routes: (app: Application) => void)
 
   // === Static file serving (for uploaded images) ===
   app.use('/public', express.static(path.join(process.cwd(), 'public')));
+  // Local-disk fallback for uploaded resources (see storage.service.ts)
+  app.use('/resources', express.static(path.join(process.cwd(), config.storage.resourcesDir)));
 
   // === Trust Proxy (for rate limiting behind load balancer) ===
   app.set('trust proxy', 1);

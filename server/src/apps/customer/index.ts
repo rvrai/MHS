@@ -3,7 +3,10 @@ import { config } from '../../config/env';
 import { AuthRequest, authMiddleware } from '../../shared/middleware/auth';
 import { tenantMiddleware } from '../../shared/middleware/tenant';
 import { authRateLimiter } from '../../shared/middleware/rate-limiter';
+import { apiMonitorMiddleware } from '../../shared/middleware/api-monitor';
 import { customerAuthController } from './auth.controller';
+import { contactController } from './contact.controller';
+import { siteDataService } from '../../shared/services/site-data.service';
 import { pdfService } from '../../shared/services/pdf.service';
 import { User } from '../../shared/models/user.model';
 import { Patient } from '../../shared/models/patient.model';
@@ -40,8 +43,25 @@ const app = createApp('customer', (app) => {
     customerAuthController.verifyOtp(req as any, res)
   );
 
+  // === Public site data (offline fallback + SEO) ===
+  // Served only via API with no-store so the local data file is never cached
+  // or persisted on any client browser.
+  app.get('/api/site-data', (_req, res) => {
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    siteDataService
+      .getSiteData()
+      .then((data) => res.json({ success: true, data }))
+      .catch(() => res.json({ success: true, data: null }));
+  });
+
+  // === Public contact form ===
+  app.post('/api/contact', authRateLimiter, (req, res) =>
+    contactController.submit(req as any, res)
+  );
+
   // === Protected Routes ===
   app.use(authMiddleware('customer'));
+  app.use(apiMonitorMiddleware('customer'));
   app.use(tenantMiddleware);
 
   // ===== PROFILE =====
@@ -50,21 +70,21 @@ const app = createApp('customer', (app) => {
       let patient = await Patient.findOne({ userId: req.user?.userId, isArchived: false }).select('-__v').lean();
       if (!patient) {
         // Auto-create Patient record for this user
-        const user = await User.findById(req.user?.userId).select('firstName lastName phone').lean();
+        const user: any = await User.findById(req.user?.userId).lean();
         if (!user) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'User not found' } });
         const mrn = `MRN-${Date.now().toString(36).toUpperCase()}`;
-        patient = await Patient.create({
+        const createdPatient = await Patient.create({
           organizationId: req.user?.organizationId,
           userId: req.user?.userId,
           medicalRecordNumber: mrn,
           firstName: user.firstName || '',
           lastName: user.lastName || '',
-          contactInfo: { phone: user.phone || '' },
+          contactInfo: { phone: user.plainPhone || user.phone || '' },
         });
-        patient = patient.toObject();
+        patient = (createdPatient as any).toObject ? (createdPatient as any).toObject() : createdPatient;
       }
       // Also get linked user info
-      const user = await User.findById(req.user?.userId).select('phone emailHash').lean();
+      const user: any = await User.findById(req.user?.userId).lean();
       res.json({
         success: true,
         data: {
@@ -73,7 +93,7 @@ const app = createApp('customer', (app) => {
           bloodGroup: patient.bloodGroup, contactInfo: patient.contactInfo,
           address: patient.address, emergencyContact: patient.emergencyContact,
           insuranceInfo: patient.insuranceInfo, medicalRecordNumber: patient.medicalRecordNumber,
-          phone: user?.phone || '',
+          phone: user?.plainPhone || user?.phone || '',
         },
       });
     } catch (err: any) {
@@ -111,7 +131,7 @@ const app = createApp('customer', (app) => {
 
       // Family members are linked via the patient's family_group
       const familyMembers = await Patient.find({
-        _id: { $in: patient.familyIds || [] },
+        _id: { $in: (patient as any).familyIds || [] },
         isArchived: false,
       }).select('firstName lastName dateOfBirth gender relationship').lean();
 
@@ -134,14 +154,14 @@ const app = createApp('customer', (app) => {
       const patient = await Patient.findOne({ userId: req.user?.userId, isArchived: false });
       if (!patient) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND' } });
 
-      const existingIds = patient.familyIds || [];
+      const existingIds = (patient as any).familyIds || [];
       const familyId = familyPatient._id.toString();
       if (existingIds.some((id: any) => id.toString() === familyId)) {
         return res.status(400).json({ success: false, error: { code: 'DUPLICATE', message: 'Already a family member' } });
       }
 
       existingIds.push(familyPatient._id);
-      patient.familyIds = existingIds;
+      (patient as any).familyIds = existingIds;
       await patient.save();
 
       res.status(201).json({ success: true, data: { message: 'Family member added — consent pending', member: familyPatient } });
@@ -155,7 +175,7 @@ const app = createApp('customer', (app) => {
       const patient = await Patient.findOne({ userId: req.user?.userId, isArchived: false });
       if (!patient) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND' } });
 
-      patient.familyIds = (patient.familyIds || []).filter((id: any) => id.toString() !== req.params.id);
+      (patient as any).familyIds = ((patient as any).familyIds || []).filter((id: any) => id.toString() !== req.params.id);
       await patient.save();
 
       res.json({ success: true, data: { message: 'Family member removed' } });
@@ -214,8 +234,8 @@ const app = createApp('customer', (app) => {
       const hoursUntil = (new Date(appointment.appointmentDate).getTime() - Date.now()) / (1000 * 60 * 60);
       if (hoursUntil < 24) return res.status(400).json({ success: false, error: { code: 'TOO_LATE', message: 'Cannot reschedule within 24 hours of appointment' } });
 
-      if (appointmentDate) appointment.appointmentDate = new Date(appointmentDate);
-      if (timeSlot) appointment.timeSlot = timeSlot;
+      if (appointmentDate) (appointment as any).appointmentDate = new Date(appointmentDate);
+      if (timeSlot) (appointment as any).timeSlot = timeSlot;
       await appointment.save();
 
       res.json({ success: true, data: { message: 'Rescheduled', appointment } });
@@ -449,6 +469,13 @@ const app = createApp('customer', (app) => {
       res.json({ success: true, data: [] });
     }
   });
+});
+
+// On boot, keep the canonical local site-data file and the DB in sync
+// (idempotent upsert). If the DB is offline, the portal keeps serving from
+// the local file via GET /api/site-data.
+siteDataService.syncLocalToDb().catch(() => {
+  /* DB offline — site data will be served from data/site-data.json */
 });
 
 const PORT = config.ports.customer;

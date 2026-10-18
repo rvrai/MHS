@@ -4,7 +4,47 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MHS — Patient Portal</title>
+
+    <!-- Primary SEO -->
+    <meta name="description" content="MHS is a secure white-label hospital ERP and patient portal for appointments, reports, bills, family health records and referrals — accessible online and offline." />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="MHS" />
+    <meta name="theme-color" content="#0A0E17" />
+
+    <!-- Canonical -->
+    <link rel="canonical" href="https://mhs.example.com/" />
+
+    <!-- Open Graph (link preview image) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MHS" />
+    <meta property="og:title" content="MHS — Patient Portal" />
+    <meta property="og:description" content="Appointments, reports, bills, family health records and referrals — online and offline." />
+    <meta property="og:url" content="https://mhs.example.com/" />
+    <meta property="og:image" content="https://mhs.example.com/og-image.svg" />
+    <meta property="og:image:alt" content="MHS patient portal preview" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MHS — Patient Portal" />
+    <meta name="twitter:description" content="Appointments, reports, bills, family health records and referrals — online and offline." />
+    <meta name="twitter:image" content="https://mhs.example.com/og-image.svg" />
+
+    <!-- PWA / icons -->
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <!-- Structured data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "MHS",
+      "url": "https://mhs.example.com/",
+      "description": "White-label hospital ERP and patient portal."
+    }
+    </script>
+
     <style>
       body { background: #0A0E17; margin: 0; }
     </style>
@@ -15,3 +55,4 @@
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
+

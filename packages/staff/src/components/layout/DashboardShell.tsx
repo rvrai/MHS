@@ -19,7 +19,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-void flex">
       <aside className="w-52 bg-deep border-r border-glass-border flex flex-col flex-shrink-0">
         <div className="h-16 flex items-center px-4 border-b border-glass-border">
-          <span className="text-lg font-bold text-white">Staff Portal</span>
+          <span className="text-lg font-bold brand-gradient-text">Staff Portal</span>
         </div>
         <nav className="flex-1 py-4 space-y-1">
           {NAV.map(item => {
@@ -27,7 +27,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             const active = window.location.pathname === item.to;
             return (
               <button key={item.to} onClick={() => navigate(item.to)}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm ${active ? 'bg-blue-600/20 text-blue-400 border-r-2 border-blue-500' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
+                className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm ${active ? 'nav-active' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
                 <Icon size={18} /><span>{item.label}</span>
               </button>
             );

@@ -6,6 +6,12 @@ import { authMiddleware } from '../../shared/middleware/auth';
 import { tenantMiddleware } from '../../shared/middleware/tenant';
 import { archiveMiddleware } from '../../shared/middleware/archive';
 import { mockRequest, mockResponse, mockNext } from '../test-utils';
+import jwt from 'jsonwebtoken';
+
+jest.mock('jsonwebtoken', () => ({
+  verify: jest.fn(),
+  sign: jest.fn(),
+}));
 
 describe('Admin Panel — Middleware Chain', () => {
   describe('Full middleware execution order', () => {

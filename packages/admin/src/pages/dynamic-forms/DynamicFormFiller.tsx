@@ -80,7 +80,7 @@ export default function DynamicFormFiller() {
             return depField ? parseFloat(values[depField._id] || values[depField.label] || '0') || 0 : 0;
           });
           // Simple formula evaluator (supports +, -, *, /)
-          try { result = Function('return ' + expr.replace(/[a-zA-Z_]\w*/g, (m) => deps[f.dependsOn.indexOf(m)] || 0))(); } catch { result = 0; }
+          try { result = Function('return ' + expr.replace(/[a-zA-Z_]\w*/g, (m: string) => String(deps[f.dependsOn.indexOf(m)] || 0)))(); } catch { result = 0; }
           newCalc[f._id] = result;
         } catch { newCalc[f._id] = 0; }
       }

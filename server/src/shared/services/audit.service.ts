@@ -14,7 +14,7 @@
 import { AuditLog } from '../models/audit-log.model';
 
 export interface AuditEvent {
-  action: 'create' | 'read' | 'update' | 'delete' | 'archive' | 'impersonate' | 'login' | 'logout' | 'export';
+  action: string;
   collection: string;
   documentId: string;
   organizationId: string | null;

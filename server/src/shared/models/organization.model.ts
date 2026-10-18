@@ -95,10 +95,24 @@ const organizationSchema = new Schema(
 
     // Organization-level settings (white-label)
     settings: {
-      logo: { type: String, default: null },
-      favicon: { type: String, default: null },
+      logo: {
+        key: { type: String, default: null },
+        url: { type: String, default: null },
+      },
+      favicon: {
+        key: { type: String, default: null },
+        url: { type: String, default: null },
+      },
       primaryColor: { type: String, default: '#3B82F6' },
       secondaryColor: { type: String, default: '#8B5CF6' },
+      accentColor: { type: String, default: '#06B6D4' },
+      successColor: { type: String, default: '#10B981' },
+      errorColor: { type: String, default: '#EF4444' },
+      warningColor: { type: String, default: '#F59E0B' },
+      pendingColor: { type: String, default: '#6B7280' },
+      backgroundColor: { type: String, default: '#0A0E17' },
+      textPrimaryColor: { type: String, default: '#F1F5F9' },
+      textSecondaryColor: { type: String, default: '#94A3B8' },
       timezone: { type: String, default: 'UTC' },
       dateFormat: { type: String, default: 'DD/MM/YYYY' },
       currency: { type: String, default: 'INR' },

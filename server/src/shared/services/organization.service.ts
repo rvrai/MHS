@@ -3,7 +3,22 @@ import { Organization } from '../models/organization.model';
 import { User } from '../models/user.model';
 import { generateOrgSalt, encryptSaltWithMasterKey, hashField, encryptField, decryptSaltWithMasterKey, decryptField } from '../utils/encryption';
 import { logAuditEvent } from './audit.service';
+import { toPublicUrl } from './storage.service';
 import type { CreateOrganizationInput, UpdateOrganizationInput, ChangeOrganizationStatusInput } from '../validators/organization.schema';
+
+/** Normalize a logo/favicon value (plain URL string or `{ key, url }` object) to the stored shape. */
+function normalizeBrandImage(value: any): { key: string | null; url: string | null } | null {
+  if (!value) return null;
+  if (typeof value === 'string') return { key: null, url: value };
+  return { key: value.key ?? null, url: value.url ?? null };
+}
+
+/** Normalize a stored logo/favicon for output — resolves relative URLs to absolute. */
+function normalizeBrandImageOut(value: any): { key: string | null; url: string | null } | null {
+  if (!value) return null;
+  if (typeof value === 'string') return { key: null, url: toPublicUrl(value) };
+  return { key: value.key ?? null, url: toPublicUrl(value.url) };
+}
 
 class OrganizationService {
   async createOrganization(input: CreateOrganizationInput, createdBySuperAdminId: string): Promise<any> {
@@ -125,6 +140,13 @@ class OrganizationService {
       (org as any).ownerEmail = (org as any).meta?.ownerEmail || null;
     }
 
+    // Resolve stored logo/favicon URLs to absolute for display
+    const s = (org as any).settings;
+    if (s) {
+      if (s.logo) s.logo = normalizeBrandImageOut(s.logo);
+      if (s.favicon) s.favicon = normalizeBrandImageOut(s.favicon);
+    }
+
     return org;
   }
 
@@ -133,14 +155,38 @@ class OrganizationService {
     if (!org) throw Object.assign(new Error('Organization not found'), { statusCode: 404, code: 'ORG_NOT_FOUND' });
     const before = { name: org.name, settings: org.settings };
     if (input.name) org.name = input.name;
-    if (input.settings) org.settings = { ...org.settings, ...input.settings };
+    if (input.settings) {
+      const merged: any = { ...(org.settings as any) };
+      if ('logo' in input.settings) merged.logo = normalizeBrandImage(input.settings.logo);
+      if ('favicon' in input.settings) merged.favicon = normalizeBrandImage(input.settings.favicon);
+      if (input.settings.primaryColor) merged.primaryColor = input.settings.primaryColor;
+      if (input.settings.secondaryColor) merged.secondaryColor = input.settings.secondaryColor;
+      if (input.settings.accentColor) merged.accentColor = input.settings.accentColor;
+      if (input.settings.successColor) merged.successColor = input.settings.successColor;
+      if (input.settings.errorColor) merged.errorColor = input.settings.errorColor;
+      if (input.settings.warningColor) merged.warningColor = input.settings.warningColor;
+      if (input.settings.pendingColor) merged.pendingColor = input.settings.pendingColor;
+      if (input.settings.backgroundColor) merged.backgroundColor = input.settings.backgroundColor;
+      if (input.settings.textPrimaryColor) merged.textPrimaryColor = input.settings.textPrimaryColor;
+      if (input.settings.textSecondaryColor) merged.textSecondaryColor = input.settings.textSecondaryColor;
+      if (input.settings.timezone) merged.timezone = input.settings.timezone;
+      if (input.settings.dateFormat) merged.dateFormat = input.settings.dateFormat;
+      if (input.settings.currency) merged.currency = input.settings.currency;
+      if (input.settings.language) merged.language = input.settings.language;
+      org.settings = merged;
+    }
     await org.save();
     await logAuditEvent({
       action: 'update', collection: 'organizations', documentId: orgId,
       organizationId: orgId, userId: updatedBy,
       changes: { before, after: { name: org.name, settings: org.settings } },
     });
-    return org.toObject();
+    const result = org.toObject();
+    if (result.settings) {
+      result.settings.logo = normalizeBrandImageOut(result.settings.logo);
+      result.settings.favicon = normalizeBrandImageOut(result.settings.favicon);
+    }
+    return result;
   }
 
   async changeStatus(orgId: string, input: ChangeOrganizationStatusInput, changedBy: string): Promise<any> {
